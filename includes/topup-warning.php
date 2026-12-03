@@ -102,7 +102,7 @@
     if (window.srtxSeen && window.srtxSeen.has(_doneKey(q))) return;
     if (window.srtxSeen) window.srtxSeen.add(_doneKey(q));          // mark BEFORE showing: it can never open twice
     try { seen.push(q.reqId); localStorage.setItem('srtx_qr_done', JSON.stringify(seen.slice(-30))); } catch (_) {}
-    document.getElementById('topupDoneAmt').textContent = 'NRP ' + q.amount;
+    document.getElementById('topupDoneAmt').textContent = '💎 ' + q.amount;
     modal.classList.remove('hidden');
     setTimeout(function () { try { window.srtFxConfetti && window.srtFxConfetti(); } catch (_) {} }, 250);
   }

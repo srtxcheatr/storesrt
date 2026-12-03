@@ -1,6 +1,6 @@
 <?php // src by SRT X CHEATS. Copy right SRT X CHEATS
 $breadcrumb = $breadcrumb ?? $currentPage;
-$pageTitles = ['dashboard' => 'Dashboard', 'store' => 'Store', 'history' => 'Order History', 'profile' => 'Profile', 'othersprofile' => 'Player Profile', 'apicontact' => 'Reseller API', 'pikey' => 'PI Key', 'glorybot' => 'FF Glory Bot', 'rewards' => 'Reward Center', 'support' => 'Support'];
+$pageTitles = ['dashboard' => 'Dashboard', 'store' => 'Store', 'history' => 'Order History', 'profile' => 'Profile', 'othersprofile' => 'Player Profile', 'apicontact' => 'Reseller API', 'pikey' => 'PI Key', 'glorybot' => 'FF Glory Bot', 'rewards' => 'Reward Center', 'support' => 'Support', 'refer' => 'Refer & Earn'];
 $headerTitle = $pageTitles[$currentPage] ?? 'SRT X CHEATS';
 $isGuestPage = $currentPage === 'home';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -80,7 +80,7 @@ $isGuestPage = $currentPage === 'home';
 
     <div class="drawer-balance-card">
         <div class="dbc-label"><i class="fas fa-wallet"></i> BALANCE</div>
-        <div class="dbc-amount" id="drawerBalance">NRP —</div>
+        <div class="dbc-amount" id="drawerBalance">💎 —</div>
         <a href="/admin/owner.php" class="dbc-btn"><i class="fas fa-circle-plus"></i> Add Balance</a>
     </div>
 
@@ -92,6 +92,7 @@ $isGuestPage = $currentPage === 'home';
     <a href="/rewards.php" class="drawer-item <?= $currentPage === 'rewards' ? 'active' : '' ?>"><i class="fas fa-gift"></i> Reward Center</a>
     <a href="/feedback.php" class="drawer-item <?= $currentPage === 'feedback' ? 'active' : '' ?>"><i class="fas fa-star"></i> Feedback</a>
     <a href="/apicontact.php" class="drawer-item hidden <?= $currentPage === 'apicontact' ? 'active' : '' ?>" id="resellerApiLink"><i class="fas fa-plug"></i> Reseller API</a>
+    <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
     <a href="/pikey.php" class="drawer-item <?= $currentPage === 'pikey' ? 'active' : '' ?>"><i class="fas fa-key"></i> PI Key</a>
 
     <div class="drawer-section-label">Account</div>
@@ -159,12 +160,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const communityBtn = document.getElementById('resellerCommunityBtn');
     const apiLink = document.getElementById('resellerApiLink');
+    const referLink = document.getElementById('referLink');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
-    if (communityBtn || apiLink) {
+    if (communityBtn || apiLink || referLink) {
         window.addEventListener('srtx:balance', (e) => {
             const isReseller = e.detail && (e.detail.role === 'reseller' || e.detail.role === 'pro_reseller');
             if (communityBtn) communityBtn.classList.toggle('hidden', !isReseller);
             if (apiLink) apiLink.classList.toggle('hidden', !isReseller);
+            if (referLink) referLink.classList.toggle('hidden', !isReseller);
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         });
     }

@@ -27,11 +27,11 @@ $proCard = !empty($proCard);
 
 <script type="module">
 // src by SRT X CHEATS. Copy right SRT X CHEATS
-// PRO RESELLER unlocks automatically: 10+ keys bought AND ONE new deposit of NRP 3500+ (no form, no approval).
+// PRO RESELLER unlocks automatically: 10+ keys bought AND ONE new deposit of Rs 3500+ (no form, no approval).
 import { cachePeek } from '/assets/js/app.js?v=20261120-1';
 
 const $ = (id) => document.getElementById(id);
-const nrp = (n) => 'NRP ' + Number(n || 0).toLocaleString('en-US');
+const nrp = (n) => 'Rs ' + Number(n || 0).toLocaleString('en-US');   // deposit thresholds are money paid (Rs), not diamonds
 const recent = (stamp, days) => { const t = Date.parse(stamp); return !t || (Date.now() - t) < days * 864e5; };
 const onStorePage = () => /^\/store(\.php)?\/?$/.test(location.pathname);
 let shownThisPage = false;
@@ -46,7 +46,7 @@ function proOf(p) {
     return {
         role: (p && p.role) || 'user', status: x.status || 'none',
         required: Number(x.required) || 3500, minKeys: Number(x.minKeys) || 10,
-        keys: Number((p && p.totalKeysBought) ?? x.keys) || 0, stamp: String(x.stamp || ''),
+        keys: Number((p && p.totalKeysBought) ?? x.keys) || 0, stamp: String(x.stamp || ''), referred: !!(p && p.referred),
     };
 }
 
@@ -100,7 +100,7 @@ function renderCard(s) {
     if (s.status === 'active' || s.role === 'pro_reseller') {
         btn.classList.add('active'); btn.title = 'PRO RESELLER — Active';
         btn.onclick = showActiveInfo;
-    } else if (s.role === 'reseller') {
+    } else if (s.role === 'reseller' && !s.referred) {
         btn.classList.add('idle'); btn.title = 'How to unlock PRO RESELLER';
         btn.onclick = () => showHowTo(s);
     } else {
