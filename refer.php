@@ -12,10 +12,11 @@ require __DIR__ . '/includes/nav.php';
 .rf-stat{padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-panel);text-align:center}
 .rf-stat b{display:block;font-family:var(--font-mono);font-size:18px;color:var(--neon-amber)}
 .rf-stat span{font-size:11px;color:var(--text-secondary)}
-.rf-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-panel);margin-bottom:8px}
-.rf-row .who{flex:1;min-width:0}.rf-row .who b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rf-row .who small{font-size:11px;color:var(--text-secondary)}
-.rf-row .btn{flex:none;padding:8px 12px;font-size:12px}
+.rf-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-panel);margin-bottom:8px}
+.rf-row .who{flex:1 1 150px;min-width:0}
+.rf-row .who b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-row .who small{display:block;font-size:11px;line-height:1.5;color:var(--text-secondary);white-space:normal;word-break:normal;overflow-wrap:anywhere;writing-mode:horizontal-tb}
+.rf-row .btn{flex:0 0 auto;width:auto!important;min-width:84px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;font-size:12px;margin:0}
 .rf-note{font-size:12px;line-height:1.6;color:var(--text-secondary);margin-top:10px}
 </style>
 
