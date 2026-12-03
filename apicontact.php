@@ -115,7 +115,7 @@ require __DIR__ . '/includes/nav.php';
                         <input type="text" id="prodSearch" placeholder="Type Product Name or PID to search..." autocomplete="off">
                     </div>
                     <div id="prodTable"></div>
-                    <div class="dim" style="font-size:11px;margin-top:10px">Tap a <b>PID</b> or a <b>duration</b> to copy it. Prices are your reseller prices (NRP).</div>
+                    <div class="dim" style="font-size:11px;margin-top:10px">Tap a <b>PID</b> or a <b>duration</b> to copy it. Prices are your reseller prices (diamonds).</div>
                 </div>
 
                 <div class="panel">
@@ -282,7 +282,7 @@ function productsAsText(groups) {
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     return groups.map((g) =>
         `${g.name} (PID: ${g.pid})\n` + g.durations.map((d) =>
-            `  - ${d.duration} | NRP ${d.price}` + (d.status !== 'available' ? ` | ${d.status}` : '') + (d.requiresAndroidId ? ' | android_id required' : '')
+            `  - ${d.duration} | 💎 ${d.price}` + (d.status !== 'available' ? ` | ${d.status}` : '') + (d.requiresAndroidId ? ' | android_id required' : '')
         ).join('\n')
     ).join('\n\n');
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -352,7 +352,7 @@ const RESPONSE_SAMPLE = `// 200 OK
 
 // 402 Payment required
 { "success": false, "code": "INSUFFICIENT_BALANCE",
-  "error": "Not enough balance. This order costs NRP 200.",
+  "error": "Not enough balance. This order costs 💎 200.",
   "balance": 50, "required": 200 }`;
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 
@@ -476,7 +476,7 @@ function renderTable() {
                     <button type="button" class="api-dur ${d.status === 'out_of_stock' ? 'out' : d.status === 'maintenance' ? 'maint' : ''}"
                             data-copy="${esc(d.duration)}" data-msg="Duration copied">
                         ${esc(d.duration)}${d.requiresAndroidId ? ' <span class="api-mini-badge">DEVICE</span>' : ''}
-                        <small>NRP ${esc(d.price)} &middot; ${d.status === 'available' ? 'Available' : d.status === 'out_of_stock' ? 'Out of stock' : 'Maintenance'}</small>
+                        <small>💎 ${esc(d.price)} &middot; ${d.status === 'available' ? 'Available' : d.status === 'out_of_stock' ? 'Out of stock' : 'Maintenance'}</small>
                     </button>`).join('')}
                 </div>
             </div>
@@ -502,7 +502,7 @@ function renderOrders() {
         return `
         <div class="api-order">
             <div class="api-order-top"><span>${esc(o.product)} &middot; ${esc(o.duration)}</span><span class="api-pill ${pill}">${esc(String(o.status).toUpperCase())}</span></div>
-            <div class="api-order-meta">${o.delivered}/${o.quantity} keys &middot; NRP ${esc(o.charged)}${o.refunded ? ` (refunded ${esc(o.refunded)})` : ''} &middot; ${esc(fmtDate(o.createdAt))}</div>
+            <div class="api-order-meta">${o.delivered}/${o.quantity} keys &middot; 💎 ${esc(o.charged)}${o.refunded ? ` (refunded ${esc(o.refunded)})` : ''} &middot; ${esc(fmtDate(o.createdAt))}</div>
             ${o.keys.length ? `<details><summary>Show ${o.keys.length} key${o.keys.length > 1 ? 's' : ''}</summary>
                 <div class="api-order-keys">${o.keys.map(esc).join('<br>')}</div>
                 <button type="button" class="btn btn-ghost" data-copy-order="${i}"><i class="fas fa-copy"></i> Copy all keys</button></details>` : ''}

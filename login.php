@@ -106,7 +106,14 @@ require __DIR__ . '/includes/head.php';
             <label><i class="fas fa-lock"></i> Confirm Password</label>
             <input type="password" id="regPassConfirm" placeholder="Repeat your password" autocomplete="new-password">
         </div>
-        <button class="btn btn-solid" id="signupBtn" style="margin-bottom:12px"><i class="fas fa-user-check"></i> Create Account</button>
+        <div class="field">
+            <label><i class="fas fa-gift"></i> Refer Code <span class="dim">(optional)</span></label>
+            <input type="text" id="regRefCode" placeholder="SRTXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
+            <div id="refInfo" class="dim" style="font-size:12px;margin-top:6px;display:none"></div>
+        </div>
+        <button class="btn btn-solid" id="signupBtn" style="margin-bottom:10px"><i class="fas fa-user-check"></i> Create Account</button>
+        <div class="auth-divider">or</div>
+        <button class="btn btn-google" id="googleBtnReg" style="margin-bottom:12px"><i class="fab fa-google"></i> Sign up with Google</button>
         <div style="text-align:center;font-size:12px">
             <a href="#" id="openLogin"><i class="fas fa-arrow-left"></i> Back to Login</a>
         </div>
@@ -154,6 +161,31 @@ const markLogin = AppNS.markLogin || (() => {});   // never break the login page
 // same Firebase module URL as app.js, so this is the very same instance (no app.js change = no cache problems)
 import { onAuthStateChanged, signInWithRedirect, getRedirectResult } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
+// ---- refer link: /login.php?ref=CODE  (code is kept in localStorage so Google redirect / reloads never lose it)
+const normRef = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const REF_KEY = 'srtx_ref';
+const urlRef = normRef(new URLSearchParams(location.search).get('ref'));
+if (urlRef) { try { localStorage.setItem(REF_KEY, urlRef); } catch (_) {} }
+const storedRef = () => { try { return normRef(localStorage.getItem(REF_KEY)); } catch (_) { return ''; } };
+const currentRef = () => normRef(document.getElementById('regRefCode')?.value) || storedRef();
+const clearRef = () => { try { localStorage.removeItem(REF_KEY); } catch (_) {} };
+let refTimer = null;
+function checkRef() {
+    const code = normRef(document.getElementById('regRefCode').value), box = document.getElementById('refInfo');
+    clearTimeout(refTimer);
+    if (code.length < 6) { box.style.display = 'none'; return; }
+    refTimer = setTimeout(async () => {
+        try {
+            const base = String(window.BACKEND_URL || '').replace(/\/+$/, '');
+            const r = await (await fetch(`${base}/api/referral/check?code=${encodeURIComponent(code)}`)).json();
+            box.style.display = 'block';
+            box.innerHTML = r.valid ? `<span style="color:var(--neon-green)"><i class="fas fa-circle-check"></i> Invited by ${(r.by || 'a reseller').replace(/[<>&]/g, '')}</span>` : '<span style="color:var(--neon-red)"><i class="fas fa-circle-xmark"></i> Refer code not found</span>';
+        } catch (_) { box.style.display = 'none'; }
+    }, 350);
+}
+document.getElementById('regRefCode').addEventListener('input', (e) => { e.target.value = normRef(e.target.value); checkRef(); });
+if (storedRef()) { document.getElementById('regRefCode').value = storedRef(); checkRef(); }
+
 let bootError = null;
 (async () => {
     // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -170,6 +202,7 @@ let bootError = null;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     document.getElementById('authChecking').classList.add('hidden');
     document.getElementById('authShell').classList.remove('hidden');
+    if (urlRef) { document.getElementById('loginPane').classList.add('hidden'); document.getElementById('regPane').classList.remove('hidden'); }   // refer link: straight to sign-up
     enableTilt();
     if (bootError) showAuthError(bootError);
     else if (new URLSearchParams(location.search).get('expired')) showAuthError('Your 2-hour login session ended. Please log in again.');
@@ -192,7 +225,7 @@ document.getElementById('openLogin').onclick = (e) => {
 
 async function afterAuth(profileFields) {
     markLogin();                                       // starts the 2-hour login session
-    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify(profileFields || {}) }); } catch (e) { console.error(e); }
+    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify(profileFields || {}) }); clearRef(); } catch (e) { console.error(e); }
     try { sessionStorage.setItem('srtx_session_inited', '1'); } catch (e) {}
     window.location.href = '/dashboard.php';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -229,6 +262,7 @@ document.getElementById('signupBtn').onclick = async () => {
     const email = document.getElementById('regEmail').value.trim();
     const pass = document.getElementById('regPass').value;
     const passConfirm = document.getElementById('regPassConfirm').value;
+    const refCode = currentRef();
     if (!name || !phone || !tiktokName || !tiktokUser || !email || !pass || !passConfirm) return toast('Fill all fields', 'error');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     if (!/^@?[A-Za-z0-9._]{2,24}$/.test(tiktokUser)) return toast('TikTok username: letters, numbers, dots and underscores only (e.g. @srtxcheats)', 'error');
@@ -241,9 +275,9 @@ document.getElementById('signupBtn').onclick = async () => {
     setButtonLoading(btn, true);
     try {
         await withSlowGuard(createUserWithEmailAndPassword(auth, email, pass), 'signup');
-        await afterAuth({ name, phone, tiktokName, tiktokUser });
+        await afterAuth({ name, phone, tiktokName, tiktokUser, refCode });
     } catch (e) {
-        if (auth.currentUser && e && e.code === 'auth/timeout') { await afterAuth({ name, phone, tiktokName, tiktokUser }); return; }
+        if (auth.currentUser && e && e.code === 'auth/timeout') { await afterAuth({ name, phone, tiktokName, tiktokUser, refCode }); return; }
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         showAuthError(friendlyAuthError(e));
         setButtonLoading(btn, false);
@@ -309,7 +343,7 @@ async function finishGoogle(user, isNew) {
     finishing = true;
     busy.show('Signing you in…', 'Almost done, loading your account.');
     if (isNew) {
-        try { await backendFetch('/api/user/init', { method: 'POST' }); } catch (e) { console.error(e); }
+        try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ refCode: currentRef() }) }); clearRef(); } catch (e) { console.error(e); }
         window.location.href = '/profile.php?complete=1';
         return;
     }
@@ -331,7 +365,7 @@ onAuthStateChanged(auth, (u) => { if (u && googlePending && !finishing) finishGo
 $('authBusyCancel').onclick = () => { busyToken++; googlePending = false; finishing = false; busy.hide(); };
 window.addEventListener('offline', () => { if (!$('authBusy').classList.contains('hidden')) $('authBusyH').textContent = 'You went offline. Reconnect and keep this page open, or tap Cancel.'; });
 
-$('googleBtn').onclick = async () => {
+const googleClick = async () => {
     if (googlePending) return;
     hideAuthError();
     if (!navigator.onLine) return showAuthError('You are offline. Please check your internet connection and try again.');
@@ -368,6 +402,9 @@ $('googleBtn').onclick = async () => {
     }
 };
 // src by SRT X CHEATS. Copy right SRT X CHEATS
+
+$('googleBtn').onclick = googleClick;
+$('googleBtnReg').onclick = googleClick;
 
 document.getElementById('guestBtn').onclick = () => {
     window.location.href = '/home.php';

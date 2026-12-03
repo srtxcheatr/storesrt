@@ -15,7 +15,7 @@ require __DIR__ . '/includes/nav.php';
             <div class="dash-hero-top">
                 <div>
                     <div class="dash-hero-label"><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> BALANCE</div>
-                    <div class="dash-hero-amount gold-text mono-num">NRP <span id="dashBalance">—</span></div>
+                    <div class="dash-hero-amount gold-text mono-num">💎 <span id="dashBalance">—</span></div>
                 </div>
                 <div class="dash-hero-status">
                     <div class="dim" style="font-size:11px"><i class="fas fa-signal" style="color:var(--neon-green)"></i> STATUS</div>
@@ -44,7 +44,7 @@ require __DIR__ . '/includes/nav.php';
                         <span><i class="fas fa-wallet"></i> Single Deposit</span>
                         <span class="rp-status"><i class="fas fa-bolt"></i></span>
                     </div>
-                    <div class="rp-value mono-num" id="rpDepositValue">NRP 2000 in one deposit</div>
+                    <div class="rp-value mono-num" id="rpDepositValue">Rs 2000 in one deposit</div>
                 </div>
             </div>
 
@@ -52,20 +52,20 @@ require __DIR__ . '/includes/nav.php';
                 <div class="rp-benefit-label"><i class="fas fa-circle-question"></i> <span id="rcBenefitLabel">What's the benefit of Reseller Mode?</span></div>
                 <div class="rp-benefit-answer" id="rcBenefit">
                     Resellers buy every product at a discounted price —
-                    <span class="rp-benefit-price"><s>NRP 100</s> → <b>NRP 50</b></span>
+                    <span class="rp-benefit-price"><s>💎 100</s> → <b>💎 50</b></span>
                 </div>
             </div>
 
             <a class="btn btn-solid reseller-shift-btn" id="resellerShiftBtn" href="/admin/owner.php" style="display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none">
-                <span class="btn-text"><i class="fas fa-coins"></i> <span id="rcBtnText">Deposit NRP 2000 to unlock</span></span>
+                <span class="btn-text"><i class="fas fa-coins"></i> <span id="rcBtnText">Deposit Rs 2000 to unlock</span></span>
             </a>
-            <div class="dim" id="resellerHint" style="font-size:11px;margin-top:8px;text-align:center">Make ONE deposit of NRP 2000 or more. Small top-ups (100, 200 ...) are not added together.</div>
+            <div class="dim" id="resellerHint" style="font-size:11px;margin-top:8px;text-align:center">Make ONE deposit of Rs 2000 or more. Small top-ups (100, 200 ...) are not added together.</div>
         </div>
 
         <div class="dash-stats-row">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-receipt"></i></div>
-                <div class="stat-value gold-text mono-num" id="statSpent">NRP 0</div>
+                <div class="stat-value gold-text mono-num" id="statSpent">💎 0</div>
                 <div class="stat-label">Total Spent</div>
             </div>
             <div class="stat-card">
@@ -275,7 +275,7 @@ function showAnnouncement(ann) {
     const giftBox = document.getElementById('announceGiftBox');
     if (ann.giftCode) {
         giftBox.style.display = 'block';
-        document.getElementById('announceGiftAmount').innerHTML = `<i class="fas fa-gift"></i> NRP ${esc(String(ann.giftAmount))} gift included`;
+        document.getElementById('announceGiftAmount').innerHTML = `<i class="fas fa-gift"></i> 💎 ${esc(String(ann.giftAmount))} gift included`;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     } else {
         giftBox.style.display = 'none';
@@ -309,7 +309,7 @@ document.getElementById('announceClaimBtn')?.addEventListener('click', async () 
             // src by SRT X CHEATS. Copy right SRT X CHEATS
             body: JSON.stringify({ code: currentAnnouncement.giftCode }),
         });
-        toast(`Claimed NRP ${d.amountCredited}!`, 'success');
+        toast(`Claimed 💎 ${d.amountCredited}!`, 'success');
         applyBalanceChange(d.newBalance);
         window.dismissAnnouncement();
     // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -344,7 +344,7 @@ function applyBalance(d) {
         document.getElementById('noticeText').textContent = d.adminMessage || 'Welcome to SRT X CHEATS.';
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         const drawerBal = document.getElementById('drawerBalance');
-        if (drawerBal) drawerBal.textContent = 'NRP ' + d.balance;
+        if (drawerBal) drawerBal.textContent = '💎 ' + d.balance;
         const drawerName = document.getElementById('drawerUserName');
         if (drawerName) drawerName.textContent = d.profileName || 'My Account';
 }
@@ -359,7 +359,7 @@ async function loadStats() {
 }
 
 function applyStats(s) {
-    document.getElementById('statSpent').textContent = 'NRP ' + (s.spent || 0);
+    document.getElementById('statSpent').textContent = '💎 ' + (s.spent || 0);
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     document.getElementById('statOrders').textContent = s.orders || 0;
 }
@@ -373,7 +373,7 @@ function renderResellerProgress(profile) {
     try {
         const role = profile.role || 'user';
         const card = document.getElementById('resellerCard');
-        if (role === 'pro_reseller') { card.classList.add('hidden'); return; }
+        if (role === 'pro_reseller' || profile.referred) { card.classList.add('hidden'); return; }   // referred accounts never see the unlock cards
         card.classList.remove('hidden');
         const $ = (id) => document.getElementById(id);
         const resDep = Number(profile.resellerDeposit) || 2000;
@@ -382,16 +382,16 @@ function renderResellerProgress(profile) {
         const keys = Number(profile.totalKeysBought) || 0;
 
         if (role === 'user') {
-            // RESELLER = ONE deposit of NRP 2000+
+            // RESELLER = ONE deposit of Rs 2000+
             $('rcTitle').textContent = 'UNLOCK RESELLER MODE';
             $('rcKeysItem').classList.add('hidden');
-            $('rpDepositValue').textContent = `NRP ${resDep} in one deposit`;
-            $('rcBtnText').textContent = `Deposit NRP ${resDep} to unlock`;
-            $('resellerHint').textContent = `Make ONE deposit of NRP ${resDep} or more. Small top-ups (100, 200 ...) are not added together.`;
+            $('rpDepositValue').textContent = `Rs ${resDep} in one deposit`;
+            $('rcBtnText').textContent = `Deposit Rs ${resDep} to unlock`;
+            $('resellerHint').textContent = `Make ONE deposit of Rs ${resDep} or more. Small top-ups (100, 200 ...) are not added together.`;
             $('rcBenefitLabel').textContent = "What's the benefit of Reseller Mode?";
-            $('rcBenefit').innerHTML = 'Resellers buy every product at a discounted price — <span class="rp-benefit-price"><s>NRP 100</s> → <b>NRP 50</b></span>';
+            $('rcBenefit').innerHTML = 'Resellers buy every product at a discounted price — <span class="rp-benefit-price"><s>💎 100</s> → <b>💎 50</b></span>';
         } else {
-            // PRO RESELLER = 10+ keys bought AND ONE new deposit of NRP 3500+
+            // PRO RESELLER = 10+ keys bought AND ONE new deposit of Rs 3500+
             const keysDone = keys >= minKeys;
             $('rcTitle').textContent = 'UNLOCK PRO RESELLER';
             $('rcKeysItem').classList.remove('hidden');
@@ -400,11 +400,11 @@ function renderResellerProgress(profile) {
             $('rpKeysValue').textContent = `${keys} / ${minKeys}`;
             $('rpKeysStatus').innerHTML = keysDone ? '<i class="fas fa-circle-check"></i>' : '<i class="fas fa-circle-xmark"></i>';
             $('rpKeysStatus').classList.toggle('rp-status-done', keysDone);
-            $('rpDepositValue').textContent = `NRP ${proDep} in one NEW deposit`;
-            $('rcBtnText').textContent = `Deposit NRP ${proDep} to unlock`;
+            $('rpDepositValue').textContent = `Rs ${proDep} in one NEW deposit`;
+            $('rcBtnText').textContent = `Deposit Rs ${proDep} to unlock`;
             $('resellerHint').textContent = keysDone
-                ? `Make ONE new deposit of NRP ${proDep} or more. Small top-ups (100, 200 ...) are not added together and old balance does not count.`
-                : `Buy ${minKeys - keys} more key${minKeys - keys === 1 ? '' : 's'} first, then make ONE new deposit of NRP ${proDep}+ (a deposit before ${minKeys} keys will not unlock PRO).`;
+                ? `Make ONE new deposit of Rs ${proDep} or more. Small top-ups (100, 200 ...) are not added together and old balance does not count.`
+                : `Buy ${minKeys - keys} more key${minKeys - keys === 1 ? '' : 's'} first, then make ONE new deposit of Rs ${proDep}+ (a deposit before ${minKeys} keys will not unlock PRO).`;
             $('rcBenefitLabel').textContent = "What's the benefit of Pro Reseller?";
             $('rcBenefit').textContent = 'PRO RESELLERS get the lowest prices on every product.';
         }
@@ -430,7 +430,7 @@ function renderLeaderboard(rows) {
             <div class="lb-name-wrap"><span class="lb-name">${esc(r.name)}</span>${crown}</div>
             <div class="lb-stats">
                 <span class="lb-keys"><i class="fas fa-key"></i> ${r.totalKeysBought}</span>
-                <span class="lb-spent gold-text">NRP ${r.totalSpent}</span>
+                <span class="lb-spent gold-text">💎 ${r.totalSpent}</span>
             </div>
             <a href="/othersprofile.php?uid=${encodeURIComponent(r.uid)}" class="btn btn-ghost lb-view">View</a>
         </div>`;

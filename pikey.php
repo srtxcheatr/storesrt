@@ -217,7 +217,7 @@ if (!empty($data['success'])) {
         echo $p['name'] . ' (pid ' . $p['pid'] . ')' . PHP_EOL;
         echo 'image: ' . $p['image'] . PHP_EOL;
         foreach ($p['durations'] as $d) {
-            echo '  ' . $d['duration'] . ' => NRP ' . $d['price'] . PHP_EOL;
+            echo '  ' . $d['duration'] . ' => 💎 ' . $d['price'] . PHP_EOL;
         }
     }
 } else {
@@ -270,7 +270,7 @@ function renderKey() {
 }
 
 function groupsText(list) {
-    return list.map((g) => `${g.name} (PID: ${g.pid})\n` + g.durations.map((d) => `  - ${d.duration} | NRP ${d.price}` + (d.status !== 'available' ? ` | ${d.status}` : '')).join('\n')).join('\n\n');
+    return list.map((g) => `${g.name} (PID: ${g.pid})\n` + g.durations.map((d) => `  - ${d.duration} | 💎 ${d.price}` + (d.status !== 'available' ? ` | ${d.status}` : '')).join('\n')).join('\n\n');
 }
 
 function renderTable() {
@@ -280,7 +280,7 @@ function renderTable() {
         <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px">
             ${g.image ? `<img src="${esc(g.image)}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover" loading="lazy">` : ''}
             <div><b>${esc(g.name)}</b> <span class="dim">PID ${esc(g.pid)}</span>
-                <div class="dim" style="font-size:12px;line-height:1.7">${g.durations.map((d) => `${esc(d.duration)} &mdash; NRP ${esc(d.price)}`).join('<br>')}</div>
+                <div class="dim" style="font-size:12px;line-height:1.7">${g.durations.map((d) => `${esc(d.duration)} &mdash; 💎 ${esc(d.price)}`).join('<br>')}</div>
             </div>
         </div>`).join('') : '<div class="dim">No products found.</div>';
 }

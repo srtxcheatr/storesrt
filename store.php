@@ -15,7 +15,7 @@ require __DIR__ . '/includes/nav.php';
         <?php $fpHideBanner = true; require __DIR__ . '/includes/topup-warning.php'; ?>
 
         <div class="store-balance-chip tilt">
-            <div><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> <span class="mono-num gold-text" id="balAmount" style="font-weight:800;font-size:16px">NRP —</span></div>
+            <div><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> <span class="mono-num gold-text" id="balAmount" style="font-weight:800;font-size:16px">💎 —</span></div>
             <div style="display:flex;gap:14px">
                 <a href="/store.php#redeem" style="font-size:11px;font-weight:700;color:var(--neon-green);text-decoration:none"><i class="fas fa-gift"></i> Redeem Code</a>
                 <a href="/admin/owner.php" style="font-size:11px;font-weight:700;color:var(--neon-purple);text-decoration:none"><i class="fas fa-circle-plus"></i> Add Balance</a>
@@ -793,7 +793,7 @@ function applyBalanceLight(d) {
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     document.getElementById('balAmount').textContent = d.balance;
     const drawerBal = document.getElementById('drawerBalance');
-    if (drawerBal) drawerBal.textContent = 'NRP ' + d.balance;
+    if (drawerBal) drawerBal.textContent = '💎 ' + d.balance;
 }
 
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -801,7 +801,7 @@ function applyBalance(d) {
         userState = d;
         document.getElementById('balAmount').textContent = d.balance;
         const drawerBal = document.getElementById('drawerBalance');
-        if (drawerBal) drawerBal.textContent = 'NRP ' + d.balance;
+        if (drawerBal) drawerBal.textContent = '💎 ' + d.balance;
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         const drawerName = document.getElementById('drawerUserName');
         if (drawerName) drawerName.textContent = d.profileName || 'My Account';
