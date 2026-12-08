@@ -122,6 +122,55 @@ require_once __DIR__ . '/../includes/nav.php';
   </div>
 </div>
 
+
+<!-- eSewa auto-verified deposit: step 1 name, step 2 QR, step 3 live check -->
+<div id="esNameModal" class="modal-overlay hidden">
+  <div class="panel" style="max-width:400px;width:100%">
+    <div class="prompt-header"><i class="fas fa-wallet"></i> COMPLETE DEPOSIT</div>
+    <div class="dim" style="font-size:12px;margin-bottom:12px">Amount: <strong id="esAmtLbl" style="color:var(--neon-amber)"></strong></div>
+    <div class="field"><label><i class="fas fa-user"></i> Your eSewa account name</label>
+      <input type="text" id="esSender" placeholder="Enter your eSewa account name" autocomplete="off" maxlength="60"></div>
+    <div class="dim" style="font-size:11.5px;margin:-4px 0 12px">Enter the exact sender name you will pay from, so we can verify your payment instantly.</div>
+    <div id="esNameErr" role="alert" style="display:none;margin:0 0 10px;font-size:12.5px;color:#fecaca"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" id="esNameCancel" style="flex:1">Cancel</button>
+      <button class="btn btn-solid" id="esNamePay" style="flex:1;position:relative"><span class="btn-text">PAY</span><span class="btn-spinner"><span class="spinner"></span></span></button>
+    </div>
+  </div>
+</div>
+
+<div id="esPayModal" class="modal-overlay hidden">
+  <div class="panel" style="max-width:400px;width:100%;max-height:92vh;overflow:auto;text-align:center">
+    <div class="prompt-header" style="justify-content:center"><i class="fas fa-qrcode"></i> SCAN &amp; PAY</div>
+    <div style="font-size:26px;font-weight:800;color:#22c55e" id="esPayAmt"></div>
+    <div class="dim" style="font-size:12px;margin-bottom:8px">You receive: <strong id="esPayDia" style="color:var(--neon-amber)"></strong></div>
+    <div class="dim" style="font-size:12px">Ref: <code id="esRef"></code> <span style="opacity:.7">(add it in the remarks if you can)</span></div>
+    <div class="qr-img-wrap" style="margin:10px auto;max-width:240px"><img src="/assets/img/srtx-pay-qr.jpg?v=1" alt="Scan and pay" style="width:100%"></div>
+    <div class="dim" style="font-size:11px;letter-spacing:.06em">ESEWA ID / MOBILE NUMBER</div>
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:4px 0 6px">
+      <code id="esId" style="font-size:20px;font-weight:700"></code>
+      <button type="button" class="btn btn-ghost" id="esCopy" style="padding:6px 10px" data-no-busy><i class="fas fa-copy"></i></button>
+    </div>
+    <div style="font-size:13px;margin-bottom:12px">Account Name: <strong id="esAcct" style="color:#22c55e"></strong></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" id="esPayCancel" style="flex:1">Cancel</button>
+      <button class="btn btn-solid" id="esPayDone" style="flex:1.4"><i class="fas fa-check"></i> PAYMENT DONE</button>
+    </div>
+  </div>
+</div>
+
+<div id="esCheckModal" class="modal-overlay hidden">
+  <div class="panel" style="max-width:400px;width:100%;text-align:center">
+    <div class="prompt-header" style="justify-content:center"><i class="fas fa-circle-notch fa-spin" id="esSpin"></i> <span id="esCheckTitle">PAYMENT CHECKING...</span></div>
+    <div class="dim" style="font-size:12.5px;margin:6px 0 12px" id="esCheckMsg">Checking for instant payment verification. Keep this open…</div>
+    <div class="dim" style="font-size:12px" id="esCheckTimer"></div>
+    <div style="height:6px;border-radius:6px;background:rgba(148,163,184,.25);margin:8px 0 14px;overflow:hidden"><div id="esBar" style="height:100%;width:0;background:#22c55e;transition:width .4s"></div></div>
+    <button class="btn btn-solid hidden" id="esWaitMore" style="width:100%;margin-bottom:8px">Keep waiting</button>
+    <button class="btn btn-ghost hidden" id="esUseTx" style="width:100%;margin-bottom:8px">Send transaction ID instead</button>
+    <button class="btn btn-ghost" id="esCheckClose" style="width:100%">Close</button>
+  </div>
+</div>
+
 <div id="topupPendingModal" class="modal-overlay hidden">
   <div class="panel" style="max-width:400px;width:100%;text-align:center">
     <div class="prompt-header" style="justify-content:center"><i class="fas fa-hourglass-half" style="color:var(--neon-amber)"></i> ORDER PENDING</div>
@@ -217,6 +266,7 @@ $('qrPayBtn').addEventListener('click', () => {
     qrAmount = amount;
     $('qrAmt').textContent = `Rs ${amount}`;
     $('txAmt').textContent = qrDiamonds ? `Rs ${amount} (${qrDiamonds} 💎)` : `Rs ${amount} (${amount} 💎)`;
+    if (esAuto.enabled) { esOpenName(); return; }   // auto-verified eSewa flow (falls back to the old QR + transaction ID screen if not configured)
     openOv('qrFull'); lockScroll(true);
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 });
@@ -268,11 +318,91 @@ $('txSendBtn').addEventListener('click', async () => {
         setBusy(btn, false);
     }
 });
+
+// ---------- eSewa auto-verified deposit ----------
+// start -> user pays -> "PAYMENT DONE" -> we poll /status every 2.5 s for up to 120 s; the server credits the balance
+// the moment the receiving phone reports the payment. If it takes too long the user can send the transaction ID (old flow).
+let esAuto = { enabled: false }, esSession = null, esTimer = null;
+const ES_POLL_MS = 2500, ES_MAX_S = 120;
+const esErr = (m) => { const b = $('esNameErr'); b.textContent = m || ''; b.style.display = m ? 'block' : 'none'; };
+function esStop() { if (esTimer) { clearInterval(esTimer); esTimer = null; } }
+function esReset() { esStop(); esSession = null; closeOv('esNameModal'); closeOv('esPayModal'); closeOv('esCheckModal'); lockScroll(false); }
+async function esLoadConfig() { try { const r = await backendFetch('/api/user/esewa/config'); esAuto = { enabled: !!r.enabled }; } catch (_) { esAuto = { enabled: false }; } }
+function esOpenName() {
+    $('esAmtLbl').textContent = qrDiamonds ? `Rs ${qrAmount} (${qrDiamonds} 💎)` : `Rs ${qrAmount} (${qrAmount} 💎)`;
+    esErr(''); openOv('esNameModal'); lockScroll(true); setTimeout(() => $('esSender').focus(), 50);
+}
+$('esNameCancel').addEventListener('click', esReset);
+$('esNamePay').addEventListener('click', async () => {
+    const senderName = $('esSender').value.trim();
+    if (senderName.length < 3) { esErr('Enter the exact eSewa account name you will pay from.'); return; }
+    const btn = $('esNamePay'); setBusy(btn, true); esErr('');
+    try {
+        const r = await backendFetch('/api/user/esewa/start', { method: 'POST', body: JSON.stringify({ amount: qrAmount, diamonds: qrDiamonds || undefined, senderName }) });
+        esSession = r;
+        $('esPayAmt').textContent = `Rs. ${Number(r.amount).toFixed(2)}`; $('esPayDia').textContent = `${r.diamonds} 💎`;
+        $('esRef').textContent = r.ref; $('esId').textContent = r.esewaId; $('esAcct').textContent = r.accountName || '';
+        closeOv('esNameModal'); openOv('esPayModal');
+    } catch (e) { esErr(e.message || 'Could not start. Try again.'); }
+    finally { setBusy(btn, false); }
+});
+$('esCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('esId').textContent); toast('Copied ✅', 'success'); } catch (_) { toast('Copy failed', 'error'); } });
+async function esCancelSession() { const id = esSession?.reqId; if (id) { try { await backendFetch('/api/user/esewa/cancel', { method: 'POST', body: JSON.stringify({ reqId: id }) }); } catch (_) {} } }
+$('esPayCancel').addEventListener('click', async () => { await esCancelSession(); esReset(); });
+$('esPayDone').addEventListener('click', () => { closeOv('esPayModal'); esStartPolling(); });
+
+function esStartPolling() {
+    esStop(); openOv('esCheckModal');
+    $('esSpin').className = 'fas fa-circle-notch fa-spin'; $('esCheckTitle').textContent = 'PAYMENT CHECKING...';
+    $('esCheckMsg').textContent = 'Checking for instant payment verification. Keep this open…';
+    $('esWaitMore').classList.add('hidden'); $('esUseTx').classList.add('hidden');
+    const t0 = Date.now(); let busy = false;
+    const tick = async () => {
+        if (busy) return; busy = true;
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        $('esCheckTimer').textContent = `Checking: ${Math.min(sec, ES_MAX_S)}s / ${ES_MAX_S}s  ·  Auto-polling every ${ES_POLL_MS / 1000}s`;
+        $('esBar').style.width = Math.min(100, sec / ES_MAX_S * 100) + '%';
+        try {
+            const r = await backendFetch('/api/user/esewa/status/' + encodeURIComponent(esSession.reqId));
+            if (r.status === 'APPROVED') {
+                esStop(); $('esSpin').className = 'fas fa-circle-check'; $('esSpin').style.color = '#22c55e';
+                $('esCheckTitle').textContent = 'PAYMENT RECEIVED ✅'; $('esCheckMsg').textContent = `${r.credited} 💎 added to your balance.`;
+                if ($('ownerBalance')) $('ownerBalance').textContent = r.balance;
+                amountInput.value = ''; qrDiamonds = null; syncActiveChip();
+                try { window.srtFxConfetti && window.srtFxConfetti(); } catch (_) {}
+                try { profileCache = await getData('profile', { force: true, strict: true }); } catch (_) {}
+                return;
+            }
+            if (r.status === 'REJECTED' || r.status === 'CANCELLED' || r.status === 'EXPIRED') {
+                esStop(); $('esSpin').className = 'fas fa-circle-xmark'; $('esCheckTitle').textContent = 'PAYMENT NOT COMPLETED';
+                $('esCheckMsg').textContent = r.status === 'EXPIRED' ? 'This payment session expired. If you already paid, send the transaction ID.' : 'This payment was not completed.';
+                $('esUseTx').classList.remove('hidden'); return;
+            }
+        } catch (_) { /* network blip: keep polling */ }
+        finally { busy = false; }
+        if (Date.now() - t0 >= ES_MAX_S * 1000) {
+            esStop(); $('esSpin').className = 'fas fa-hourglass-half';
+            $('esCheckTitle').textContent = 'STILL CHECKING…';
+            $('esCheckMsg').textContent = 'Not confirmed yet. Payments can take a minute. Keep waiting, or send your eSewa transaction ID so we can check it.';
+            $('esWaitMore').classList.remove('hidden'); $('esUseTx').classList.remove('hidden');
+        }
+    };
+    tick(); esTimer = setInterval(tick, ES_POLL_MS);
+}
+$('esWaitMore').addEventListener('click', esStartPolling);
+$('esUseTx').addEventListener('click', async () => {   // fall back to the manual transaction-ID flow
+    await esCancelSession(); esStop(); closeOv('esCheckModal'); esSession = null;
+    $('txAmt').textContent = qrDiamonds ? `Rs ${qrAmount} (${qrDiamonds} 💎)` : `Rs ${qrAmount} (${qrAmount} 💎)`;
+    openOv('txModal'); setTimeout(() => $('txCode').focus(), 50);
+});
+$('esCheckClose').addEventListener('click', esReset);   // payment stays PENDING and is still matched automatically for 30 min
+
 $('pendingOk').addEventListener('click', () => closeOv('topupPendingModal'));
 
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 requireAuth(async (user) => {
     renderPresets();
+    esLoadConfig();
 
     try {
         profileCache = await getData('profile');
