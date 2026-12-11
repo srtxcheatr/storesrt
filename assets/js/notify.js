@@ -2,7 +2,9 @@ import { backendFetch, toast } from '/assets/js/app.js?v=20261120-1';
 
 const make = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
 const btnCss = 'border:1px solid #475569;border-radius:10px;padding:10px;background:#1e293b;color:#fff;flex:1';
-const bell = make('button', 'position:fixed;right:14px;bottom:150px;z-index:900;width:48px;height:48px;border-radius:50%;border:1px solid #475569;background:#111827;color:#fff;font-size:20px', '🔔');
+const bell = make('button', 'position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(168,85,247,.45);background:transparent;color:inherit;font-size:17px;padding:0');
+bell.type = 'button';
+const fit = make('style', '', '@media(max-width:430px){.nav-header-actions{gap:5px!important}.nav-header-actions>*{width:34px!important;height:34px!important;min-width:0!important;flex:none}}');
 const badge = make('span', 'position:absolute;top:-4px;right:-4px;background:#ef4444;border-radius:99px;min-width:20px;font-size:12px;line-height:20px;display:none');
 const panel = make('div', 'position:fixed;inset:0;z-index:1000;background:#0b1020;color:#fff;overflow:auto;padding:16px;display:none');
 const bar = make('div', 'display:flex;gap:8px;margin-bottom:12px');
@@ -55,7 +57,13 @@ for (const [text, fn] of [
 ]) { const b = make('button', btnCss, text); b.onclick = fn; bar.append(b); }
 
 bell.onclick = open;
-// the bell appears only once the signed-in user's list has loaded
-const start = (tries = 3) => load().then(() => { document.body.append(bell, panel); if (location.hash === '#notifications') open(); })
-  .catch(() => tries && setTimeout(() => start(tries - 1), 3000));
-start();
+// shown in the header on signed-in pages, even while the server is still waking up
+const actions = document.querySelector('.nav-header-actions');
+if (actions && document.getElementById('proCrownBtn')) {
+  document.head.append(fit);
+  document.body.append(panel);
+  actions.prepend(bell);
+  const start = (tries = 3) => load().then(() => { if (location.hash === '#notifications') open(); })
+    .catch(() => tries && setTimeout(() => start(tries - 1), 5000));
+  start();
+}
