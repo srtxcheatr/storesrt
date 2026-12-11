@@ -245,7 +245,7 @@ document.getElementById('clearCacheBtn').addEventListener('click', async (e) => 
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     try { cacheClear(); } catch (_) {}
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch (_) {}
-    try { const regs = await (navigator.serviceWorker?.getRegistrations?.() || []); await Promise.all(regs.map((r) => r.unregister())); } catch (_) {}
+    try { const regs = await (navigator.serviceWorker?.getRegistrations?.() || []); await Promise.all(regs.filter((r) => !r.active?.scriptURL.endsWith('/srt-push-sw.js')).map((r) => r.unregister())); } catch (_) {}
     toast('Cache cleared ✅ reloading...', 'success');
     setTimeout(() => location.replace(location.pathname + '?c=' + Date.now()), 600);
 // src by SRT X CHEATS. Copy right SRT X CHEATS
