@@ -266,7 +266,6 @@ $('qrPayBtn').addEventListener('click', () => {
     qrAmount = amount;
     $('qrAmt').textContent = `Rs ${amount}`;
     $('txAmt').textContent = qrDiamonds ? `Rs ${amount} (${qrDiamonds} 💎)` : `Rs ${amount} (${amount} 💎)`;
-    if (esAuto.enabled) { esOpenName(); return; }   // auto-verified eSewa flow (falls back to the old QR + transaction ID screen if not configured)
     openOv('qrFull'); lockScroll(true);
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 });
@@ -402,7 +401,6 @@ $('pendingOk').addEventListener('click', () => closeOv('topupPendingModal'));
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 requireAuth(async (user) => {
     renderPresets();
-    esLoadConfig();
 
     try {
         profileCache = await getData('profile');
