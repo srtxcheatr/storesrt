@@ -214,4 +214,4 @@ load();                                          // do not depend on event timin
 window.addEventListener('srtx:balance', load);   // retry once login has finished if the first try failed
 </script>
 <?php endif; ?>
-<script type="module" src="/assets/js/notify.js?v=1"></script>
+<script type="module" src="/assets/js/notify.js?v=2"></script>
