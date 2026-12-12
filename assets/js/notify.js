@@ -2,7 +2,8 @@ import { backendFetch, toast } from '/assets/js/app.js?v=20261120-1';
 
 const make = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
 const btnCss = 'border:1px solid #475569;border-radius:10px;padding:10px;background:#1e293b;color:#fff;flex:1';
-const bell = make('button', 'position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(168,85,247,.45);background:transparent;color:inherit;font-size:17px;padding:0');
+const bell = make('button', 'position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(168,85,247,.55);background:transparent;color:#c4b5fd;font-size:17px;padding:0');
+bell.innerHTML = '<i class="far fa-bell"></i>';
 bell.type = 'button';
 const fit = make('style', '', '@media(max-width:430px){.nav-header-actions{gap:5px!important}.nav-header-actions>*{width:34px!important;height:34px!important;min-width:0!important;flex:none}}');
 const badge = make('span', 'position:absolute;top:-4px;right:-4px;background:#ef4444;border-radius:99px;min-width:20px;font-size:12px;line-height:20px;display:none');
@@ -31,18 +32,39 @@ async function load() {
   if (!d.items.length) list.append(make('p', '', 'No notifications.'));
 }
 
-async function enablePush() {
+async function enablePush(silent = false) {
   try {
-    if (!('PushManager' in window)) throw new Error('This browser does not support push notifications.');
-    if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications are blocked in your browser.');
+    if (!('PushManager' in window) || !('serviceWorker' in navigator)) throw new Error('This browser does not support push notifications.');
+    if (Notification.permission !== 'granted' && (silent || await Notification.requestPermission() !== 'granted')) throw new Error('Notifications are blocked in your browser.');
     await navigator.serviceWorker.register('/srt-push-sw.js');
     const reg = await navigator.serviceWorker.ready;
     const key = Uint8Array.from(atob(pushKey.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    const r = await backendFetch('/api/user/notifications/subscribe', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) });
+    const { endpoint, keys } = sub.toJSON();
+    const r = await backendFetch('/api/user/notifications/subscribe', { method: 'POST', body: JSON.stringify({ endpoint, keys }) });
     if (!r.success) throw new Error('Could not turn on notifications.');
-    toast('Push notifications on', 'success');
-  } catch (e) { toast(e.message, 'error'); }
+    if (!silent) toast('Push notifications on', 'success');
+    return true;
+  } catch (e) { if (!silent) toast(e.message, 'error'); return false; }
+}
+
+// Ask for permission on screen (a browser prompt needs a tap), and re-link the device when already allowed.
+function permissionPrompt() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') return void enablePush(true);
+  const key = 'srtPushAsk' + Notification.permission;
+  if (Date.now() - Number(localStorage.getItem(key) || 0) < (Notification.permission === 'denied' ? 3 : 0.5) * 86400000) return;
+  const box = make('div', 'position:fixed;left:12px;right:12px;bottom:90px;z-index:1100;background:#1e1b3a;border:1px solid #a855f7;border-radius:14px;padding:14px;color:#fff;box-shadow:0 8px 30px #000a');
+  const denied = Notification.permission === 'denied';
+  box.append(make('b', '', '🔔 Turn on notifications'), make('p', 'margin:6px 0 10px;font-size:14px', denied
+    ? 'Notifications are blocked. Tap the 🔒 icon next to the address bar → Permissions → Notifications → Allow, then reload.'
+    : 'Get payment approvals, warnings and announcements even when the website is closed.'));
+  const row = make('div', 'display:flex;gap:8px');
+  const later = make('button', btnCss, 'Later');
+  later.onclick = () => { localStorage.setItem(key, Date.now()); box.remove(); };
+  row.append(later);
+  if (!denied) { const allow = make('button', btnCss + ';background:#a855f7;border-color:#a855f7', 'Allow'); allow.onclick = async () => { if (await enablePush()) box.remove(); else later.click(); }; row.prepend(allow); }
+  box.append(row); document.body.append(box);
 }
 
 async function open() {
@@ -51,7 +73,7 @@ async function open() {
   catch (e) { toast(e.message, 'error'); }
 }
 for (const [text, fn] of [
-  ['Turn on push', enablePush],
+  ['Turn on push', () => enablePush()],
   ['Delete all', async () => { if (!confirm('Delete all notifications?')) return; try { await backendFetch('/api/user/notifications/clear', { method: 'POST' }); await load(); } catch (e) { toast(e.message, 'error'); } }],
   ['Close', () => { panel.style.display = 'none'; }],
 ]) { const b = make('button', btnCss, text); b.onclick = fn; bar.append(b); }
@@ -66,4 +88,5 @@ if (actions && document.getElementById('proCrownBtn')) {
   const start = (tries = 3) => load().then(() => { if (location.hash === '#notifications') open(); })
     .catch(() => tries && setTimeout(() => start(tries - 1), 5000));
   start();
+  setTimeout(() => load().then(permissionPrompt).catch(() => {}), 2500);
 }
