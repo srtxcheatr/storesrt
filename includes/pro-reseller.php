@@ -27,7 +27,7 @@ $proCard = !empty($proCard);
 
 <script type="module">
 // src by SRT X CHEATS. Copy right SRT X CHEATS
-// PRO RESELLER unlocks automatically: 10+ keys bought AND ONE new deposit of Rs 3500+ (no form, no approval).
+// Crown icon + one-time "unlocked" popup for PRO RESELLER accounts. (The "how to unlock PRO" hint was removed.)
 import { cachePeek } from '/assets/js/app.js?v=20261120-1';
 
 const $ = (id) => document.getElementById(id);
@@ -81,18 +81,6 @@ const showActiveInfo = () => showInfo({
     body: 'You are a <b>PRO RESELLER</b> — you buy keys at the lowest price. Sell them and earn 🤑',
     buttons: [{ label: '<i class="fas fa-store"></i> Open Store', solid: true, href: '/store.php' }],
 });
-const showHowTo = (s) => {
-    const need = Math.max(0, s.minKeys - s.keys);
-    showInfo({
-        icon: '💎', title: 'UNLOCK PRO RESELLER',
-        body: `To become <b>PRO RESELLER</b> you need:` +
-              `<div class="pro-note">1️⃣ Buy <b>${s.minKeys}+ keys</b> (you have <b>${s.keys}</b>${need ? ` — ${need} more` : ' ✅'})<br>` +
-              `2️⃣ Make <b>ONE new deposit of ${nrp(s.required)}</b> or more.<br>` +
-              `Small top-ups (100, 200 ...) are <b>not</b> added together and your old balance does not count.</div>`,
-        buttons: [{ label: 'Later' }, { label: `<i class="fas fa-coins"></i> Deposit ${nrp(s.required)}`, solid: true, href: '/admin/owner.php' }],
-    });
-};
-
 function renderCard(s) {
     const btn = $('proCrownBtn'); if (!btn) return;
     btn.classList.remove('hidden', 'active', 'idle');
@@ -100,11 +88,8 @@ function renderCard(s) {
     if (s.status === 'active' || s.role === 'pro_reseller') {
         btn.classList.add('active'); btn.title = 'PRO RESELLER — Active';
         btn.onclick = showActiveInfo;
-    } else if (s.role === 'reseller' && !s.referred) {
-        btn.classList.add('idle'); btn.title = 'How to unlock PRO RESELLER';
-        btn.onclick = () => showHowTo(s);
     } else {
-        btn.classList.add('hidden');   // plain users: nothing in the top bar
+        btn.classList.add('hidden');   // everyone else: nothing in the top bar (the PRO unlock hint was removed)
     }
 }
 
