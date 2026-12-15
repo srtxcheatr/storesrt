@@ -62,6 +62,12 @@ require __DIR__ . '/includes/nav.php';
             <div class="dim" id="resellerHint" style="font-size:11px;margin-top:8px;text-align:center">Make ONE deposit of Rs 2000 or more. Small top-ups (100, 200 ...) are not added together.</div>
         </div>
 
+        <a class="panel hidden" id="roleLinkCard" href="#" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-bottom:14px">
+            <i class="fas fa-crown" style="font-size:22px;color:var(--neon-amber)"></i>
+            <span style="flex:1;font-size:13px;line-height:1.5"><b id="rlTitle"></b><br><span class="dim" id="rlSub"></span></span>
+            <i class="fas fa-chevron-right dim"></i>
+        </a>
+
         <div class="dash-stats-row">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-receipt"></i></div>
@@ -372,42 +378,24 @@ function renderResellerProgress(profile) {
     }
     try {
         const role = profile.role || 'user';
+        const rl = document.getElementById('roleLinkCard');
+        if (role === 'pro_reseller') { rl.href = '/subreseller.php'; document.getElementById('rlTitle').textContent = 'SUB RESELLER'; document.getElementById('rlSub').textContent = 'Create sub resellers, set your profit %, send balance'; rl.classList.remove('hidden'); }
+        else if ((role === 'user' || role === 'reseller') && !profile.managed) { rl.href = '/proid.php'; document.getElementById('rlTitle').textContent = 'Get a PRO RESELLER ID'; document.getElementById('rlSub').textContent = '💎 800 — user name + password login, lowest prices'; rl.classList.remove('hidden'); }
+        else rl.classList.add('hidden');
         const card = document.getElementById('resellerCard');
-        if (role === 'pro_reseller' || profile.referred) { card.classList.add('hidden'); return; }   // referred accounts never see the unlock cards
+        if (role !== 'user' || profile.managed) { card.classList.add('hidden'); return; }   // only plain users see the RESELLER unlock card (no PRO unlock card any more)
         card.classList.remove('hidden');
         const $ = (id) => document.getElementById(id);
         const resDep = Number(profile.resellerDeposit) || 2000;
-        const proDep = Number(profile.proDeposit) || 3500;
-        const minKeys = Number(profile.proMinKeys) || 10;
-        const keys = Number(profile.totalKeysBought) || 0;
 
-        if (role === 'user') {
-            // RESELLER = ONE deposit of Rs 2000+
-            $('rcTitle').textContent = 'UNLOCK RESELLER MODE';
-            $('rcKeysItem').classList.add('hidden');
-            $('rpDepositValue').textContent = `Rs ${resDep} in one deposit`;
-            $('rcBtnText').textContent = `Deposit Rs ${resDep} to unlock`;
-            $('resellerHint').textContent = `Make ONE deposit of Rs ${resDep} or more. Small top-ups (100, 200 ...) are not added together.`;
-            $('rcBenefitLabel').textContent = "What's the benefit of Reseller Mode?";
-            $('rcBenefit').innerHTML = 'Resellers buy every product at a discounted price — <span class="rp-benefit-price"><s>💎 100</s> → <b>💎 50</b></span>';
-        } else {
-            // PRO RESELLER = 10+ keys bought AND ONE new deposit of Rs 3500+
-            const keysDone = keys >= minKeys;
-            $('rcTitle').textContent = 'UNLOCK PRO RESELLER';
-            $('rcKeysItem').classList.remove('hidden');
-            $('rpKeysBar').style.width = Math.min(100, (keys / minKeys) * 100) + '%';
-            $('rpKeysBar').classList.toggle('rp-bar-done', keysDone);
-            $('rpKeysValue').textContent = `${keys} / ${minKeys}`;
-            $('rpKeysStatus').innerHTML = keysDone ? '<i class="fas fa-circle-check"></i>' : '<i class="fas fa-circle-xmark"></i>';
-            $('rpKeysStatus').classList.toggle('rp-status-done', keysDone);
-            $('rpDepositValue').textContent = `Rs ${proDep} in one NEW deposit`;
-            $('rcBtnText').textContent = `Deposit Rs ${proDep} to unlock`;
-            $('resellerHint').textContent = keysDone
-                ? `Make ONE new deposit of Rs ${proDep} or more. Small top-ups (100, 200 ...) are not added together and old balance does not count.`
-                : `Buy ${minKeys - keys} more key${minKeys - keys === 1 ? '' : 's'} first, then make ONE new deposit of Rs ${proDep}+ (a deposit before ${minKeys} keys will not unlock PRO).`;
-            $('rcBenefitLabel').textContent = "What's the benefit of Pro Reseller?";
-            $('rcBenefit').textContent = 'PRO RESELLERS get the lowest prices on every product.';
-        }
+        // RESELLER = ONE deposit of Rs 2000+
+        $('rcTitle').textContent = 'UNLOCK RESELLER MODE';
+        $('rcKeysItem').classList.add('hidden');
+        $('rpDepositValue').textContent = `Rs ${resDep} in one deposit`;
+        $('rcBtnText').textContent = `Deposit Rs ${resDep} to unlock`;
+        $('resellerHint').textContent = `Make ONE deposit of Rs ${resDep} or more. Small top-ups (100, 200 ...) are not added together.`;
+        $('rcBenefitLabel').textContent = "What's the benefit of Reseller Mode?";
+        $('rcBenefit').innerHTML = 'Resellers buy every product at a discounted price — <span class="rp-benefit-price"><s>💎 100</s> → <b>💎 50</b></span>';
     } catch (e) {
     }
 }

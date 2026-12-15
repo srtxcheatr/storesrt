@@ -52,6 +52,12 @@ require __DIR__ . '/includes/head.php';
         <button type="button" id="authErrorClose" aria-label="Dismiss"><i class="fas fa-xmark"></i></button>
     </div>
 
+    <div class="auth-tabs" id="authTabs" role="tablist">
+        <button type="button" class="auth-tab active" data-tab="login" role="tab"><i class="fas fa-right-to-bracket"></i> Login</button>
+        <button type="button" class="auth-tab" data-tab="reg" role="tab"><i class="fas fa-user-plus"></i> Sign up</button>
+        <button type="button" class="auth-tab" data-tab="pro" role="tab"><i class="fas fa-crown"></i> Pro Login</button>
+    </div>
+
     <div class="panel tilt form-pane" id="loginPane">
         <div class="prompt-header"><i class="fas fa-right-to-bracket"></i> ACCOUNT LOGIN</div>
         <div class="field">
@@ -106,17 +112,26 @@ require __DIR__ . '/includes/head.php';
             <label><i class="fas fa-lock"></i> Confirm Password</label>
             <input type="password" id="regPassConfirm" placeholder="Repeat your password" autocomplete="new-password">
         </div>
-        <div class="field">
-            <label><i class="fas fa-gift"></i> Refer Code <span class="dim">(optional)</span></label>
-            <input type="text" id="regRefCode" placeholder="SRTXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
-            <div id="refInfo" class="dim" style="font-size:12px;margin-top:6px;display:none"></div>
-        </div>
         <button class="btn btn-solid" id="signupBtn" style="margin-bottom:10px"><i class="fas fa-user-check"></i> Create Account</button>
         <div class="auth-divider">or</div>
         <button class="btn btn-google" id="googleBtnReg" style="margin-bottom:12px"><i class="fab fa-google"></i> Sign up with Google</button>
         <div style="text-align:center;font-size:12px">
             <a href="#" id="openLogin"><i class="fas fa-arrow-left"></i> Back to Login</a>
         </div>
+    </div>
+
+    <div class="panel tilt form-pane hidden" id="proPane">
+        <div class="prompt-header"><i class="fas fa-crown" style="color:var(--neon-amber)"></i> PRO LOGIN</div>
+        <div class="field">
+            <label><i class="fas fa-user"></i> User name</label>
+            <input type="text" id="proUser" placeholder="your pro user name" autocomplete="username" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="proPass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn btn-solid" id="proLoginBtn" style="margin-bottom:10px"><i class="fas fa-arrow-right-to-bracket"></i> Pro Login</button>
+        <div class="dim" style="font-size:11.5px;text-align:center;line-height:1.6">For PRO RESELLER and SUB RESELLER accounts that have a user name and password.</div>
     </div>
 
     <div class="panel" style="text-align:center;border-color:var(--neon-red)">
@@ -142,6 +157,42 @@ body.auth-body{flex-direction:column}
 
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Delius&display=swap" rel="stylesheet">
+<div id="denyScreen" class="deny-screen hidden" role="alert" aria-live="assertive">
+    <div class="deny-card">
+        <div class="deny-icon"><i class="fas fa-ban"></i></div>
+        <h1>Access Denied</h1>
+        <div class="deny-sub">FORBIDDEN</div>
+        <p>You do not have permission to access this.</p>
+        <div class="deny-info">
+            <div><span><i class="fas fa-fingerprint"></i> Request ID</span><b id="denyId">—</b></div>
+            <div><span><i class="fas fa-clock"></i> Time</span><b id="denyTime">—</b></div>
+            <div><span><i class="fas fa-calendar"></i> Date</span><b id="denyDate">—</b></div>
+        </div>
+        <div class="deny-pill"><i class="fas fa-shield-halved"></i> ERROR 403</div>
+    </div>
+    <div class="deny-lol"><i class="fas fa-volume-high"></i> LOL! Nice try</div>
+</div>
+<style>
+.deny-screen{position:fixed;inset:0;z-index:99999;background:#dc3545;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Delius','Patrick Hand','Comic Sans MS',cursive;color:#2b2f36}
+.deny-screen.hidden{display:none!important}
+.deny-card{width:min(420px,100%);background:#fff;border-radius:28px;padding:34px 28px 30px;text-align:center;box-shadow:0 24px 60px rgba(120,0,15,.45)}
+.deny-icon{width:92px;height:92px;border-radius:50%;background:#dc3545;color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;margin:0 auto 18px}
+.deny-card h1{font-size:34px;font-weight:400;margin:0;line-height:1.15;color:#22262d}
+.deny-sub{font-size:14px;letter-spacing:4px;color:#6b7280;margin:6px 0 20px}
+.deny-card p{font-size:17px;margin:0 0 22px;color:#2b2f36}
+.deny-info{background:#f6f7f9;border-radius:16px;padding:6px 16px;margin-bottom:22px;text-align:left}
+.deny-info>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #e3e6ea;font-size:15px}
+.deny-info>div:last-child{border-bottom:0}
+.deny-info span{color:#6b7280}.deny-info span i{color:#dc3545;width:20px;margin-right:4px}
+.deny-info b{font-weight:400;color:#22262d}
+.deny-pill{display:inline-flex;align-items:center;gap:8px;background:#dc3545;color:#fff;border-radius:999px;padding:14px 30px;font-family:system-ui,sans-serif;font-size:17px}
+.deny-lol{position:fixed;right:18px;bottom:16px;color:#fff;font-size:18px;display:flex;align-items:center;gap:8px}
+.auth-tabs{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--glass-panel,rgba(26,23,53,.7));border:1px solid var(--glass-border,rgba(168,85,247,.3))}
+.auth-tab{flex:1;border:0;background:transparent;color:var(--text-secondary,#94a3b8);font-weight:700;font-size:12.5px;padding:10px 6px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit}
+.auth-tab.active{background:linear-gradient(135deg,var(--neon-purple,#a855f7),var(--neon-blue,#22d3ee));color:#fff}
+</style>
+
 <script>
 // Failsafe: if the login script fails to load (old cached file, blocked CDN), do not spin forever.
 setTimeout(function () {
@@ -159,32 +210,7 @@ import {
 import * as AppNS from '/assets/js/app.js?v=20261120-1';
 const markLogin = AppNS.markLogin || (() => {});   // never break the login page if an older app.js is served
 // same Firebase module URL as app.js, so this is the very same instance (no app.js change = no cache problems)
-import { onAuthStateChanged, signInWithRedirect, getRedirectResult } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-
-// ---- refer link: /login.php?ref=CODE  (code is kept in localStorage so Google redirect / reloads never lose it)
-const normRef = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-const REF_KEY = 'srtx_ref';
-const urlRef = normRef(new URLSearchParams(location.search).get('ref'));
-if (urlRef) { try { localStorage.setItem(REF_KEY, urlRef); } catch (_) {} }
-const storedRef = () => { try { return normRef(localStorage.getItem(REF_KEY)); } catch (_) { return ''; } };
-const currentRef = () => normRef(document.getElementById('regRefCode')?.value) || storedRef();
-const clearRef = () => { try { localStorage.removeItem(REF_KEY); } catch (_) {} };
-let refTimer = null;
-function checkRef() {
-    const code = normRef(document.getElementById('regRefCode').value), box = document.getElementById('refInfo');
-    clearTimeout(refTimer);
-    if (code.length < 6) { box.style.display = 'none'; return; }
-    refTimer = setTimeout(async () => {
-        try {
-            const base = String(window.BACKEND_URL || '').replace(/\/+$/, '');
-            const r = await (await fetch(`${base}/api/referral/check?code=${encodeURIComponent(code)}`)).json();
-            box.style.display = 'block';
-            box.innerHTML = r.valid ? `<span style="color:var(--neon-green)"><i class="fas fa-circle-check"></i> Invited by ${(r.by || 'a reseller').replace(/[<>&]/g, '')}</span>` : '<span style="color:var(--neon-red)"><i class="fas fa-circle-xmark"></i> Refer code not found</span>';
-        } catch (_) { box.style.display = 'none'; }
-    }, 350);
-}
-document.getElementById('regRefCode').addEventListener('input', (e) => { e.target.value = normRef(e.target.value); checkRef(); });
-if (storedRef()) { document.getElementById('regRefCode').value = storedRef(); checkRef(); }
+import { onAuthStateChanged, signInWithRedirect, getRedirectResult, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 let bootError = null;
 (async () => {
@@ -202,30 +228,15 @@ let bootError = null;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     document.getElementById('authChecking').classList.add('hidden');
     document.getElementById('authShell').classList.remove('hidden');
-    if (urlRef) { document.getElementById('loginPane').classList.add('hidden'); document.getElementById('regPane').classList.remove('hidden'); }   // refer link: straight to sign-up
     enableTilt();
     if (bootError) showAuthError(bootError);
     else if (new URLSearchParams(location.search).get('expired')) showAuthError('Your 2-hour login session ended. Please log in again.');
     else if (!navigator.onLine) showAuthError('You are offline. Please check your internet connection.');
 })();
 
-// src by SRT X CHEATS. Copy right SRT X CHEATS
-document.getElementById('openSignup').onclick = (e) => {
-    e.preventDefault();
-    document.getElementById('loginPane').classList.add('hidden');
-    document.getElementById('regPane').classList.remove('hidden');
-};
-// src by SRT X CHEATS. Copy right SRT X CHEATS
-document.getElementById('openLogin').onclick = (e) => {
-    e.preventDefault();
-    document.getElementById('regPane').classList.add('hidden');
-    document.getElementById('loginPane').classList.remove('hidden');
-};
-// src by SRT X CHEATS. Copy right SRT X CHEATS
-
 async function afterAuth(profileFields) {
     markLogin();                                       // starts the 2-hour login session
-    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify(profileFields || {}) }); clearRef(); } catch (e) { console.error(e); }
+    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify(profileFields || {}) }); } catch (e) { console.error(e); }
     try { sessionStorage.setItem('srtx_session_inited', '1'); } catch (e) {}
     window.location.href = '/dashboard.php';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -262,7 +273,6 @@ document.getElementById('signupBtn').onclick = async () => {
     const email = document.getElementById('regEmail').value.trim();
     const pass = document.getElementById('regPass').value;
     const passConfirm = document.getElementById('regPassConfirm').value;
-    const refCode = currentRef();
     if (!name || !phone || !tiktokName || !tiktokUser || !email || !pass || !passConfirm) return toast('Fill all fields', 'error');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     if (!/^@?[A-Za-z0-9._]{2,24}$/.test(tiktokUser)) return toast('TikTok username: letters, numbers, dots and underscores only (e.g. @srtxcheats)', 'error');
@@ -275,9 +285,9 @@ document.getElementById('signupBtn').onclick = async () => {
     setButtonLoading(btn, true);
     try {
         await withSlowGuard(createUserWithEmailAndPassword(auth, email, pass), 'signup');
-        await afterAuth({ name, phone, tiktokName, tiktokUser, refCode });
+        await afterAuth({ name, phone, tiktokName, tiktokUser });
     } catch (e) {
-        if (auth.currentUser && e && e.code === 'auth/timeout') { await afterAuth({ name, phone, tiktokName, tiktokUser, refCode }); return; }
+        if (auth.currentUser && e && e.code === 'auth/timeout') { await afterAuth({ name, phone, tiktokName, tiktokUser }); return; }
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         showAuthError(friendlyAuthError(e));
         setButtonLoading(btn, false);
@@ -343,7 +353,7 @@ async function finishGoogle(user, isNew) {
     finishing = true;
     busy.show('Signing you in…', 'Almost done, loading your account.');
     if (isNew) {
-        try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ refCode: currentRef() }) }); clearRef(); } catch (e) { console.error(e); }
+        try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({}) }); } catch (e) { console.error(e); }
         window.location.href = '/profile.php?complete=1';
         return;
     }
@@ -405,6 +415,65 @@ const googleClick = async () => {
 
 $('googleBtn').onclick = googleClick;
 $('googleBtnReg').onclick = googleClick;
+
+// ---- 3 options: Login / Sign up / Pro Login
+const PANES = { login: 'loginPane', reg: 'regPane', pro: 'proPane' };
+function showTab(name) {
+    Object.entries(PANES).forEach(([k, id]) => document.getElementById(id).classList.toggle('hidden', k !== name));
+    document.querySelectorAll('.auth-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    hideAuthError();
+}
+document.querySelectorAll('.auth-tab').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+document.getElementById('openSignup').onclick = (e) => { e.preventDefault(); showTab('reg'); };
+document.getElementById('openLogin').onclick = (e) => { e.preventDefault(); showTab('login'); };
+if (new URLSearchParams(location.search).get('pro') !== null) showTab('pro');
+
+// ---- Pro login: user name + password. ANY failed attempt shows the fake "403 Access Denied" screen and plays the sound.
+const deny = { au: null, timer: null };
+function showDenied(requestId) {
+    const now = new Date();
+    const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    document.getElementById('denyId').textContent = requestId || Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 7);
+    document.getElementById('denyTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('denyDate').textContent = `${String(now.getDate()).padStart(2, '0')} ${mons[now.getMonth()]} ${now.getFullYear()}`;
+    const scr = document.getElementById('denyScreen');
+    scr.classList.remove('hidden');
+    try { deny.au.currentTime = 0; const p = deny.au.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    // the screen can be closed (tap anywhere) once the sound has finished, or after 12 s at the latest
+    let closable = false;
+    const allow = () => { closable = true; };
+    deny.au.onended = allow; clearTimeout(deny.timer); deny.timer = setTimeout(allow, 12000);
+    scr.onclick = () => {
+        if (!closable) return;
+        scr.classList.add('hidden');
+        try { deny.au.pause(); } catch (_) {}
+        document.getElementById('proPass').value = '';
+    };
+}
+document.getElementById('proLoginBtn').onclick = async () => {
+    const username = document.getElementById('proUser').value.trim();
+    const password = document.getElementById('proPass').value;
+    if (!username || !password) return toast('Fill both fields', 'error');
+    const btn = document.getElementById('proLoginBtn');
+    hideAuthError();
+    if (!navigator.onLine) return showAuthError('You are offline. Please check your internet connection and try again.');
+    if (!deny.au) { deny.au = new Audio('/assets/audio/nice-try.mp3?v=1'); deny.au.preload = 'auto'; try { deny.au.load(); } catch (_) {} }   // created inside the click so the browser lets it play later
+    setButtonLoading(btn, true);
+    try {
+        const base = String(window.BACKEND_URL || '').replace(/\/+$/, '');
+        const r = await withSlowGuard(fetch(`${base}/api/pro-login/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }), 'pro');
+        let d = {}; try { d = await r.json(); } catch (_) {}
+        if (r.status === 401) { setButtonLoading(btn, false); showDenied(d.requestId); return; }
+        if (r.status === 429) { setButtonLoading(btn, false); return showAuthError('Too many attempts. Please wait a few minutes and try again.'); }
+        if (!r.ok || !d.token) { setButtonLoading(btn, false); return showAuthError('Login is not available right now. Please try again.'); }
+        await withSlowGuard(signInWithCustomToken(auth, d.token), 'pro');
+        await afterAuth();
+    } catch (e) {
+        setButtonLoading(btn, false);
+        showAuthError(friendlyAuthError(e));
+    }
+};
+document.getElementById('proPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('proLoginBtn').click(); });
 
 document.getElementById('guestBtn').onclick = () => {
     window.location.href = '/home.php';
