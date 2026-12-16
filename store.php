@@ -396,21 +396,6 @@ require __DIR__ . '/includes/nav.php';
     position: relative;
     opacity: 0.96;
 }
-/* API product media: video + image slider on the product card */
-.pm-media{position:absolute;inset:0;background:#05070d}
-.pm-slide{position:absolute;inset:0;display:none}
-.pm-slide.on{display:block}
-.pm-slide img,.pm-slide video{width:100%;height:100%;object-fit:cover;display:block}
-.pm-nav,.pm-play{position:absolute;z-index:6;border:0;cursor:pointer;color:#fff;background:rgba(8,10,18,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center}
-.pm-nav{top:50%;transform:translateY(-50%);width:26px;height:44px;border-radius:8px;font-size:15px}
-.pm-nav.prev{left:6px}.pm-nav.next{right:6px}
-.pm-play{left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px solid rgba(34,211,238,.9);font-size:16px;opacity:0;transition:opacity .2s}
-.pm-media:hover .pm-play,.pm-media.paused .pm-play,.pm-media.touch .pm-play{opacity:1}
-.pm-dots{position:absolute;z-index:6;left:0;right:0;bottom:6px;display:flex;gap:5px;justify-content:center;pointer-events:none}
-.pm-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
-.pm-dots i.on{background:#22d3ee}
-.product-tag-game{background:rgba(124,58,237,.28);color:#c4b5fd}
-.product-thumb .product-tag-row,.product-thumb .maintenance-badge{z-index:7}
 .product-card.product-maintenance .product-thumb {
     /* src by SRT X CHEATS. Copy right SRT X CHEATS */
     position: relative;
@@ -898,79 +883,6 @@ function tagsOf(row, items) {
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 }
 
-// ── product media: provider video + image slider ──
-function mediaHtml(items, row) {
-    const image = items.map(it => it.image).find(Boolean) || '';
-    const video = items.map(it => it.videoFile).find(v => /^https?:\/\//i.test(v || '')) || '';
-    const slides = [];
-    if (video) slides.push(`<div class="pm-slide on" data-kind="video"><video muted loop playsinline preload="none" data-src="${esc(video)}" ${image ? `poster="${esc(image)}"` : ''}></video></div>`);
-    if (image) slides.push(`<div class="pm-slide${video ? '' : ' on'}" data-kind="image"><img src="${esc(image)}" alt="${esc(row)}" loading="lazy" decoding="async"></div>`);
-    if (!slides.length) return `<img src="" alt="${esc(row)}" loading="lazy" decoding="async">`;
-    if (slides.length === 1 && !video) return slides[0].replace('<div class="pm-slide on" data-kind="image">', '<div class="pm-media"><div class="pm-slide on" data-kind="image">') + '</div>';
-    const multi = slides.length > 1;
-    return `<div class="pm-media" data-n="${slides.length}">${slides.join('')}
-        ${multi ? '<button type="button" class="pm-nav prev" data-pm="prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button><button type="button" class="pm-nav next" data-pm="next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>' : ''}
-        ${video ? '<button type="button" class="pm-play" data-pm="toggle" aria-label="Play or pause"><i class="fas fa-pause"></i></button>' : ''}
-        ${multi ? `<div class="pm-dots">${slides.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>` : ''}
-    </div>`;
-}
-function pmShow(media, idx) {
-    const slides = [...media.querySelectorAll('.pm-slide')];
-    if (!slides.length) return;
-    idx = (idx + slides.length) % slides.length;
-    slides.forEach((sl, i) => {
-        sl.classList.toggle('on', i === idx);
-        const v = sl.querySelector('video');
-        if (v && i !== idx) v.pause();
-    });
-    media.querySelectorAll('.pm-dots i').forEach((d, i) => d.classList.toggle('on', i === idx));
-    media.dataset.idx = String(idx);
-    pmSync(media);
-}
-function pmSync(media) {
-    const sl = media.querySelector('.pm-slide.on');
-    const v = sl && sl.querySelector('video');
-    const btn = media.querySelector('.pm-play i');
-    if (!v) { if (btn) btn.className = 'fas fa-play'; return; }
-    if (!v.src && v.dataset.src) v.src = v.dataset.src;
-    if (media.dataset.userPaused !== '1' && media.dataset.visible === '1') v.play().catch(() => {});
-    else v.pause();
-    media.classList.toggle('paused', v.paused);
-    if (btn) btn.className = v.paused ? 'fas fa-play' : 'fas fa-pause';
-}
-let pmObserver = null;
-function initMedia() {
-    if (pmObserver) pmObserver.disconnect();
-    pmObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-        entries.forEach(en => { en.target.dataset.visible = en.isIntersecting ? '1' : '0'; pmSync(en.target); });
-    }, { threshold: 0.6 }) : null;
-    document.querySelectorAll('#catalogList .pm-media').forEach(m => {
-        m.dataset.idx = '0';
-        if (pmObserver) pmObserver.observe(m); else { m.dataset.visible = '1'; pmSync(m); }
-        const v = m.querySelector('video');
-        if (v) v.addEventListener('pause', () => pmSync(m));
-        if (v) v.addEventListener('play', () => pmSync(m));
-    });
-}
-document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pm]');
-    if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    const media = b.closest('.pm-media');
-    if (!media) return;
-    const i = Number(media.dataset.idx || 0);
-    if (b.dataset.pm === 'next') pmShow(media, i + 1);
-    else if (b.dataset.pm === 'prev') pmShow(media, i - 1);
-    else {
-        const v = media.querySelector('.pm-slide.on video');
-        if (!v) return;
-        media.dataset.userPaused = v.paused ? '0' : '1';
-        media.dataset.visible = '1';
-        pmSync(media);
-    }
-}, true);
-document.addEventListener('touchstart', (e) => { const m = e.target.closest && e.target.closest('.pm-media'); if (m) m.classList.add('touch'); }, { passive: true });
-
 function tagBadgesHtml(tags) {
     return tags.map(t => `<span class="product-tag product-tag-${esc(t.toLowerCase())}">${esc(t)}</span>`).join('');
 }
@@ -1124,8 +1036,8 @@ function renderCatalog() {
             <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
             <div class="hud-corner bl"></div><div class="hud-corner br"></div>
             <div class="product-thumb">
-                ${mediaHtml(items, row)}
-                <div class="product-tag-row">${tagBadgesHtml(tagsOf(row, items))}${items.find(it => it.gameName)?.gameName ? `<span class="product-tag product-tag-game">${esc(items.find(it => it.gameName).gameName)}</span>` : ''}</div>
+                <img src="${items[0].image || ''}" alt="${esc(row)}" loading="lazy" decoding="async">
+                <div class="product-tag-row">${tagBadgesHtml(tagsOf(row, items))}</div>
                 ${maintenance ? '<span class="maintenance-badge"><i class="fas fa-screwdriver-wrench"></i> MAINTENANCE</span>' : soldOut ? '<span class="maintenance-badge stock-badge"><i class="fas fa-ban"></i> SOLD OUT</span>' : ''}
             </div>
             <div class="product-body">
@@ -1159,7 +1071,6 @@ function renderCatalog() {
     }).join('');
 
     enableTilt();
-    initMedia();
 }
 
 // src by SRT X CHEATS. Copy right SRT X CHEATS

@@ -378,12 +378,30 @@ function renderResellerProgress(profile) {
     }
     try {
         const role = profile.role || 'user';
+        const managed = !!profile.managed;
         const rl = document.getElementById('roleLinkCard');
         if (role === 'pro_reseller') { rl.href = '/subreseller.php'; document.getElementById('rlTitle').textContent = 'SUB RESELLER'; document.getElementById('rlSub').textContent = 'Create sub resellers, set your profit %, send balance'; rl.classList.remove('hidden'); }
-        else if (role === 'user' && !profile.managed) { rl.href = '/proid.php'; document.getElementById('rlTitle').textContent = 'Get a PRO RESELLER ID'; document.getElementById('rlSub').textContent = '💎 800 — user name + password login, lowest prices'; rl.classList.remove('hidden'); }
+        else if ((role === 'user' || role === 'reseller') && !managed) { rl.href = '/proid.php'; document.getElementById('rlTitle').textContent = 'Get a PRO RESELLER ID'; document.getElementById('rlSub').textContent = '💎 800 — user name + password login, lowest prices'; rl.classList.remove('hidden'); }
         else rl.classList.add('hidden');
+
         const card = document.getElementById('resellerCard');
-        card.classList.add('hidden');   // reseller mode was removed: nothing to unlock any more
+        const keysItem = document.getElementById('rcKeysItem');
+        if (managed || role === 'pro_reseller' || role === 'sub_reseller') { card.classList.add('hidden'); return; }
+        if (role === 'user') {
+            // RESELLER MODE: unlock with ONE deposit of Rs 2000+
+            document.getElementById('rcTitle').textContent = 'UNLOCK RESELLER MODE';
+            document.getElementById('rcBenefitLabel').textContent = "What's the benefit of Reseller Mode?";
+            document.getElementById('rcBenefit').innerHTML = 'Resellers buy every product at a discounted reseller price, and get the Reseller API. Free to unlock.';
+            document.getElementById('rpDepositValue').textContent = 'Rs ' + profile.resellerDeposit + ' in one deposit';
+            document.getElementById('rcBtnText').textContent = 'Deposit Rs ' + profile.resellerDeposit + ' to unlock';
+            document.getElementById('resellerHint').textContent = 'Make ONE deposit of Rs ' + profile.resellerDeposit + ' or more. Small top-ups (100, 200 ...) are not added together.';
+            keysItem.classList.add('hidden');
+        } else {
+            // RESELLER: Pro is paid (PRO ID link above), nothing to unlock here
+            card.classList.add('hidden');
+            return;
+        }
+        card.classList.remove('hidden');
     } catch (e) {
     }
 }
