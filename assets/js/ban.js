@@ -130,7 +130,14 @@
             return realFetch.apply(this, arguments).then(function (r) {
                 if (r && r.status === 403) {
                     // src by SRT X CHEATS. Copy right SRT X CHEATS
-                    try { r.clone().json().then(function (b) { if (b && b.code === 'BANNED') window.srtxShowBan(b.ban, b.user); }).catch(function () {}); } catch (e) {}
+                    try { r.clone().json().then(function (b) {
+                        if (b && b.code === 'BANNED') window.srtxShowBan(b.ban, b.user);
+                        // IP block (15 min after a failed pro login): remember it and reload -> the page itself becomes "Access Denied"
+                        else if (b && b.code === 'IP_BLOCKED' && Number(b.until) > Date.now()) {
+                            document.cookie = 'srtx_deny=' + Math.round(b.until) + (/^[0-9a-f]{7}$/.test(String(b.requestId || '')) ? '.' + b.requestId : '') + '; path=/; max-age=' + Math.ceil((b.until - Date.now()) / 1000) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+                            location.reload();
+                        }
+                    }).catch(function () {}); } catch (e) {}
                 }
                 return r;
             });
