@@ -80,7 +80,7 @@ $isGuestPage = $currentPage === 'home';
 
     <div class="drawer-balance-card">
         <div class="dbc-label"><i class="fas fa-wallet"></i> BALANCE</div>
-        <div class="dbc-amount" id="drawerBalance">💎 —</div>
+        <div class="dbc-amount" id="drawerBalance">$—</div>
         <a href="/admin/owner.php" class="dbc-btn"><i class="fas fa-circle-plus"></i> Add Balance</a>
     </div>
 
@@ -165,11 +165,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const proIdLink = document.getElementById('proIdLink');
     window.addEventListener('srtx:balance', (e) => {
         const role = e.detail && e.detail.role;
-        const isReseller = role === 'reseller' || role === 'pro_reseller';
+        const isReseller = role === 'pro_reseller';
         if (communityBtn) communityBtn.classList.toggle('hidden', !isReseller);
         if (apiLink) apiLink.classList.toggle('hidden', !isReseller);
         if (subLink) subLink.classList.toggle('hidden', role !== 'pro_reseller');                                   // Sub Reseller: PRO only
-        if (proIdLink) proIdLink.classList.toggle('hidden', !((role === 'user' || role === 'reseller') && !(e.detail && e.detail.managed)));   // buy a PRO ID: user / reseller
+        if (proIdLink) proIdLink.classList.toggle('hidden', !(role === 'user' && !(e.detail && e.detail.managed)));   // buy a PRO ID: user / reseller
     });
 });
 </script>

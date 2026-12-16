@@ -43,3 +43,5 @@ define('FIREBASE_CONFIG_JSON', json_encode([
     'messagingSenderId' => $env('FIREBASE_MESSAGING_SENDER_ID'),
     'appId' => $env('FIREBASE_APP_ID'),
 ]));
+
+require_once __DIR__ . '/ipguard.php';   // 15-minute site-wide IP block (after a failed pro login)

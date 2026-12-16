@@ -3,6 +3,18 @@ require_once __DIR__ . '/config.php';
 if (!headers_sent()) { header('Cache-Control: no-cache, must-revalidate'); } // always fetch fresh HTML so new ?v= asset links load
 
 $fxPage   = $currentPage ?? '';
+// NRP per $1, read from the backend and cached 60 s in a temp file (falls back to the last value, then 25)
+if (!function_exists('srtx_nrp_per_usd')) { function srtx_nrp_per_usd(): float {
+    $f = sys_get_temp_dir() . '/srtx_rate.json';
+    $c = is_readable($f) ? json_decode((string) @file_get_contents($f), true) : null;
+    if (is_array($c) && (time() - (int) ($c['t'] ?? 0)) < 60 && (float) ($c['r'] ?? 0) > 0) return (float) $c['r'];
+    $ctx = stream_context_create(['http' => ['timeout' => 1.2, 'ignore_errors' => true]]);
+    $raw = @file_get_contents(rtrim(BACKEND_URL, '/') . '/api/currency', false, $ctx);
+    $j = $raw ? json_decode($raw, true) : null;
+    $r = is_array($j) ? (float) ($j['nrpPerUsd'] ?? 0) : 0.0;
+    if ($r > 0) { @file_put_contents($f, json_encode(['t' => time(), 'r' => $r]), LOCK_EX); return $r; }
+    return (is_array($c) && (float) ($c['r'] ?? 0) > 0) ? (float) $c['r'] : 25.0;
+} }
 $fxOff    = ($bodyClass ?? '') === 'boot-body';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 ?>
@@ -85,6 +97,7 @@ $seoTitle  = $pageTitle ?? $siteName;
 <script>
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     window.BACKEND_URL = "<?= BACKEND_URL ?>";
+    window.SRTX_RATE = <?= (float) srtx_nrp_per_usd() ?>;   // NRP per $1 (admin panel -> currency)
     window.WELCOME_REDIRECT_URL = <?= json_encode(defined('WELCOME_REDIRECT_URL') ? WELCOME_REDIRECT_URL : '') ?>;
     window.FIREBASE_CONFIG = <?= FIREBASE_CONFIG_JSON ?>;
 
@@ -107,8 +120,9 @@ $seoTitle  = $pageTitle ?? $siteName;
         } catch (e) {  }
     })();
 </script>
+<script src="/assets/js/money.js?v=20261215-1"></script>
 <script src="/assets/js/toast.js?v=20261014-2"></script>
-<script src="/assets/js/ban.js?v=20261014-2"></script>
+<script src="/assets/js/ban.js?v=20261215-1"></script>
 <script src="/assets/js/busy.js?v=20261025-3"></script>
 <?php if (!$fxOff): ?>
 <script>
