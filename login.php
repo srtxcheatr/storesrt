@@ -206,8 +206,8 @@ import {
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     googleProvider, signInWithPopup, signInWithEmailAndPassword,
     createUserWithEmailAndPassword, sendPasswordResetEmail, getAdditionalUserInfo,
-} from '/assets/js/app.js?v=20261120-1';
-import * as AppNS from '/assets/js/app.js?v=20261120-1';
+} from '/assets/js/app.js?v=20261216-1';
+import * as AppNS from '/assets/js/app.js?v=20261216-1';
 const markLogin = AppNS.markLogin || (() => {});   // never break the login page if an older app.js is served
 // same Firebase module URL as app.js, so this is the very same instance (no app.js change = no cache problems)
 import { onAuthStateChanged, signInWithRedirect, getRedirectResult, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';

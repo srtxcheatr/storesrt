@@ -44,7 +44,7 @@ require __DIR__ . '/includes/nav.php';
 
 <script type="module">
 // src by SRT X CHEATS. Copy right SRT X CHEATS
-import { requireAuth, backendFetch, getData, toast, cacheInvalidate } from '/assets/js/app.js?v=20261120-1';
+import { requireAuth, backendFetch, getData, toast, cacheInvalidate } from '/assets/js/app.js?v=20261216-1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let data = null;
