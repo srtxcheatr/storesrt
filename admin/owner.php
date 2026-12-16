@@ -67,7 +67,7 @@ require_once __DIR__ . '/../includes/nav.php';
     </div>
     <div class="owner-sub">Pay with QR, or deposit through our Telegram bot — your details are filled in for you.</div>
 
-    <div class="owner-balance-line">Current balance: <strong id="ownerBalance">—</strong> 💎 diamonds</div>
+    <div class="owner-balance-line">Current balance: <strong id="ownerBalance">—</strong></div>
 
     <div class="warning-banner">
       <i class="fas fa-triangle-exclamation" style="margin-top:1px"></i>
@@ -75,7 +75,7 @@ require_once __DIR__ . '/../includes/nav.php';
     </div>
 
 
-    <div class="amt-section-label" id="amtLabel">Choose an amount (1 Rs = 1 💎)</div>
+    <div class="amt-section-label" id="amtLabel">Choose an amount (1 Rs = 1 NRP)</div>
     <div class="amt-chip-grid" id="amountPresets"></div>
 
     <div class="field" style="margin-top:14px" id="customField">
@@ -211,10 +211,10 @@ function renderPresets() {
         document.getElementById('customField').classList.add('hidden');
         chipGrid.style.gridTemplateColumns = '1fr';
         chipGrid.innerHTML = PACKAGES.map(p =>
-            `<button type="button" class="amt-chip" data-amt="${p.pay}" data-dia="${p.diamonds}">${p.diamonds} 💎 = Rs ${p.pay}</button>`
+            `<button type="button" class="amt-chip" data-amt="${p.pay}" data-dia="${p.diamonds}">${srtxMoney.usd(p.diamonds)} = Rs ${p.pay}</button>`
         ).join('');
     } else {
-        document.getElementById('amtLabel').textContent = 'Choose an amount (1 Rs = 1 💎)';
+        document.getElementById('amtLabel').textContent = 'Choose an amount (1 Rs = 1 NRP)';
         document.getElementById('customField').classList.remove('hidden');
         chipGrid.style.gridTemplateColumns = '';
         chipGrid.innerHTML = AMOUNT_PRESETS.map(v =>
@@ -265,7 +265,7 @@ $('qrPayBtn').addEventListener('click', () => {
     if (!amount || amount < QR_MIN_AMOUNT) { toast(`Enter an amount of at least Rs ${QR_MIN_AMOUNT}`, 'error'); return; }
     qrAmount = amount;
     $('qrAmt').textContent = `Rs ${amount}`;
-    $('txAmt').textContent = qrDiamonds ? `Rs ${amount} (${qrDiamonds} 💎)` : `Rs ${amount} (${amount} 💎)`;
+    $('txAmt').textContent = qrDiamonds ? `Rs ${amount} (${srtxMoney.usd(qrDiamonds)})` : `Rs ${amount} (${srtxMoney.usd(amount)})`;
     openOv('qrFull'); lockScroll(true);
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 });
@@ -302,7 +302,7 @@ $('txSendBtn').addEventListener('click', async () => {
             const before = Number(profileCache?.fakePayment?.count || 0);
             try {
                 profileCache = await getData('profile', { force: true, strict: true });
-                if ($('ownerBalance')) $('ownerBalance').textContent = profileCache?.balance ?? 0;
+                if ($('ownerBalance')) $('ownerBalance').textContent = srtxMoney.usd(profileCache?.balance ?? 0);
                 if (window.srtxRenderFakePay) window.srtxRenderFakePay(profileCache);
                 const f = profileCache?.fakePayment;
                 if (f && Number(f.count) > before) toast(f.text || 'Your payment was marked as fake.', 'error');
@@ -328,7 +328,7 @@ function esStop() { if (esTimer) { clearInterval(esTimer); esTimer = null; } }
 function esReset() { esStop(); esSession = null; closeOv('esNameModal'); closeOv('esPayModal'); closeOv('esCheckModal'); lockScroll(false); }
 async function esLoadConfig() { try { const r = await backendFetch('/api/user/esewa/config'); esAuto = { enabled: !!r.enabled }; } catch (_) { esAuto = { enabled: false }; } }
 function esOpenName() {
-    $('esAmtLbl').textContent = qrDiamonds ? `Rs ${qrAmount} (${qrDiamonds} 💎)` : `Rs ${qrAmount} (${qrAmount} 💎)`;
+    $('esAmtLbl').textContent = qrDiamonds ? `Rs ${qrAmount} (${srtxMoney.usd(qrDiamonds)})` : `Rs ${qrAmount} (${srtxMoney.usd(qrAmount)})`;
     esErr(''); openOv('esNameModal'); lockScroll(true); setTimeout(() => $('esSender').focus(), 50);
 }
 $('esNameCancel').addEventListener('click', esReset);
@@ -339,7 +339,7 @@ $('esNamePay').addEventListener('click', async () => {
     try {
         const r = await backendFetch('/api/user/esewa/start', { method: 'POST', body: JSON.stringify({ amount: qrAmount, diamonds: qrDiamonds || undefined, senderName }) });
         esSession = r;
-        $('esPayAmt').textContent = `Rs. ${Number(r.amount).toFixed(2)}`; $('esPayDia').textContent = `${r.diamonds} 💎`;
+        $('esPayAmt').textContent = `Rs. ${Number(r.amount).toFixed(2)}`; $('esPayDia').textContent = srtxMoney.usd(r.diamonds);
         $('esRef').textContent = r.ref; $('esId').textContent = r.esewaId; $('esAcct').textContent = r.accountName || '';
         closeOv('esNameModal'); openOv('esPayModal');
     } catch (e) { esErr(e.message || 'Could not start. Try again.'); }
@@ -365,8 +365,8 @@ function esStartPolling() {
             const r = await backendFetch('/api/user/esewa/status/' + encodeURIComponent(esSession.reqId));
             if (r.status === 'APPROVED') {
                 esStop(); $('esSpin').className = 'fas fa-circle-check'; $('esSpin').style.color = '#22c55e';
-                $('esCheckTitle').textContent = 'PAYMENT RECEIVED ✅'; $('esCheckMsg').textContent = `${r.credited} 💎 added to your balance.`;
-                if ($('ownerBalance')) $('ownerBalance').textContent = r.balance;
+                $('esCheckTitle').textContent = 'PAYMENT RECEIVED ✅'; $('esCheckMsg').textContent = `${srtxMoney.usd(r.credited)} added to your balance.`;
+                if ($('ownerBalance')) $('ownerBalance').textContent = srtxMoney.usd(r.balance);
                 amountInput.value = ''; qrDiamonds = null; syncActiveChip();
                 try { window.srtFxConfetti && window.srtFxConfetti(); } catch (_) {}
                 try { profileCache = await getData('profile', { force: true, strict: true }); } catch (_) {}
@@ -391,7 +391,7 @@ function esStartPolling() {
 $('esWaitMore').addEventListener('click', esStartPolling);
 $('esUseTx').addEventListener('click', async () => {   // fall back to the manual transaction-ID flow
     await esCancelSession(); esStop(); closeOv('esCheckModal'); esSession = null;
-    $('txAmt').textContent = qrDiamonds ? `Rs ${qrAmount} (${qrDiamonds} 💎)` : `Rs ${qrAmount} (${qrAmount} 💎)`;
+    $('txAmt').textContent = qrDiamonds ? `Rs ${qrAmount} (${srtxMoney.usd(qrDiamonds)})` : `Rs ${qrAmount} (${srtxMoney.usd(qrAmount)})`;
     openOv('txModal'); setTimeout(() => $('txCode').focus(), 50);
 });
 $('esCheckClose').addEventListener('click', esReset);   // payment stays PENDING and is still matched automatically for 30 min
@@ -406,7 +406,7 @@ requireAuth(async (user) => {
         profileCache = await getData('profile');
         if (Array.isArray(profileCache?.depositPackages) && profileCache.depositPackages.length) { PACKAGES = profileCache.depositPackages; renderPresets(); }
         // src by SRT X CHEATS. Copy right SRT X CHEATS
-        document.getElementById('ownerBalance').textContent = profileCache?.balance ?? 0;
+        document.getElementById('ownerBalance').textContent = srtxMoney.usd(profileCache?.balance ?? 0);
         if (window.srtxRenderFakePay) window.srtxRenderFakePay(profileCache);
     } catch (e) {
         console.error('[owner] profile load failed', e);
