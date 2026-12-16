@@ -1,4 +1,4 @@
-import { backendFetch, toast } from '/assets/js/app.js?v=20261120-1';
+import { backendFetch, toast } from '/assets/js/app.js?v=20261216-1';
 
 const make = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
 const btnCss = 'border:1px solid #475569;border-radius:10px;padding:10px;background:#1e293b;color:#fff;flex:1';
@@ -81,7 +81,7 @@ for (const [text, fn] of [
 bell.onclick = open;
 // shown in the header on signed-in pages, even while the server is still waking up
 const actions = document.querySelector('.nav-header-actions');
-if (actions && document.getElementById('proCrownBtn')) {
+if (actions) {   // bell is added to the header on every page that has it (no longer depends on the crown button)
   document.head.append(fit);
   document.body.append(panel);
   actions.prepend(bell);
