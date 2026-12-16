@@ -120,7 +120,7 @@ $seoTitle  = $pageTitle ?? $siteName;
         } catch (e) {  }
     })();
 </script>
-<script src="/assets/js/money.js?v=20261215-1"></script>
+<script src="/assets/js/money.js?v=20261216-1"></script>
 <script src="/assets/js/toast.js?v=20261014-2"></script>
 <script src="/assets/js/ban.js?v=20261215-1"></script>
 <script src="/assets/js/busy.js?v=20261025-3"></script>

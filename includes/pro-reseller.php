@@ -28,7 +28,7 @@ $proCard = !empty($proCard);
 <script type="module">
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 // Crown icon + one-time "unlocked" popup for PRO RESELLER accounts. (The "how to unlock PRO" hint was removed.)
-import { cachePeek } from '/assets/js/app.js?v=20261120-1';
+import { cachePeek } from '/assets/js/app.js?v=20261216-1';
 
 const $ = (id) => document.getElementById(id);
 const nrp = (n) => 'Rs ' + Number(n || 0).toLocaleString('en-US');   // deposit thresholds are money paid (Rs), not diamonds
