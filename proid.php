@@ -19,13 +19,13 @@ require __DIR__ . '/includes/nav.php';
 
     <div class="panel" id="piBuy">
       <div class="pi-note">
-        Buy a <b>PRO RESELLER</b> login for <b>💎 <span id="piCost">800</span></b>. You get a <b>username and password</b>.
+        Buy a <b>PRO RESELLER</b> login for <b><span id="piCost">800</span></b>. You get a <b>username and password</b>.
         Open the login page, choose the <b>Pro Login</b> tab and sign in — the Pro dashboard has the lowest prices and the
         <b>Sub Reseller</b> tools.
       </div>
       <div class="field" style="margin-top:12px"><label><i class="fas fa-user"></i> Name <span class="dim">(optional)</span></label><input type="text" id="piName" maxlength="40" placeholder="e.g. My pro shop"></div>
-      <button class="btn btn-solid" id="piBtn" style="width:100%"><i class="fas fa-gem"></i> Buy for 💎 <span class="piCostTxt">800</span></button>
-      <div class="dim" style="font-size:11.5px;margin-top:8px">Your balance: 💎 <span id="piBal">—</span></div>
+      <button class="btn btn-solid" id="piBtn" style="width:100%"><i class="fas fa-gem"></i> Buy for <span class="piCostTxt">800</span></button>
+      <div class="dim" style="font-size:11.5px;margin-top:8px">Your balance: <span id="piBal">—</span></div>
     </div>
     <div class="panel" id="piNo" style="display:none"><div style="font-size:13px;line-height:1.7">PRO IDs can be bought from a normal <b>User</b> or <b>Reseller</b> account.</div></div>
 
@@ -61,11 +61,11 @@ function showCreds(title, c) {
 $('piModalClose').onclick = () => $('piModal').classList.add('hidden');
 
 function render() {
-    document.querySelectorAll('.piCostTxt').forEach((e) => { e.textContent = data.cost; }); $('piCost').textContent = data.cost;
-    $('piBal').textContent = Number(data.balance || 0).toLocaleString('en-US');
+    document.querySelectorAll('.piCostTxt').forEach((e) => { e.textContent = srtxMoney.usd(data.cost); }); $('piCost').textContent = srtxMoney.usd(data.cost);
+    $('piBal').textContent = srtxMoney.usd(data.balance);
     $('piBuy').style.display = data.canBuy ? 'block' : 'none'; $('piNo').style.display = data.canBuy ? 'none' : 'block';
     $('piList').innerHTML = data.ids.length ? data.ids.map((i) => `
-      <div class="pi-row"><div class="who"><b>${esc(i.name || i.username)}</b><small>@${esc(i.username)} · balance 💎 ${i.balance} · ${i.keys} keys</small></div>
+      <div class="pi-row"><div class="who"><b>${esc(i.name || i.username)}</b><small>@${esc(i.username)} · balance ${srtxMoney.usd(i.balance)} · ${i.keys} keys</small></div>
       <button type="button" class="btn btn-ghost" data-uid="${esc(i.uid)}"><i class="fas fa-key"></i> New password</button></div>`).join('')
       : '<div class="dim" style="font-size:13px;text-align:center;padding:18px">No PRO ID yet.</div>';
     $('piList').querySelectorAll('[data-uid]').forEach((b) => b.onclick = async () => {
@@ -77,7 +77,7 @@ function render() {
 async function load() { data = await backendFetch('/api/pro-id/mine'); render(); }
 
 $('piBtn').onclick = async () => {
-    if (!confirm(`Buy a PRO RESELLER login for 💎 ${data.cost}?`)) return;
+    if (!confirm(`Buy a PRO RESELLER login for ${srtxMoney.usd(data.cost)}?`)) return;
     const b = $('piBtn'); b.disabled = true;
     try {
         const c = await backendFetch('/api/pro-id/buy', { method: 'POST', body: JSON.stringify({ name: $('piName').value.trim() }) });

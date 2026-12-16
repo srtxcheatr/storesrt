@@ -15,7 +15,7 @@ require __DIR__ . '/includes/nav.php';
             <div class="dash-hero-top">
                 <div>
                     <div class="dash-hero-label"><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> BALANCE</div>
-                    <div class="dash-hero-amount gold-text mono-num">💎 <span id="dashBalance">—</span></div>
+                    <div class="dash-hero-amount gold-text mono-num"><span id="dashBalance">$—</span></div>
                 </div>
                 <div class="dash-hero-status">
                     <div class="dim" style="font-size:11px"><i class="fas fa-signal" style="color:var(--neon-green)"></i> STATUS</div>
@@ -71,7 +71,7 @@ require __DIR__ . '/includes/nav.php';
         <div class="dash-stats-row">
             <div class="stat-card">
                 <div class="stat-icon"><i class="fas fa-receipt"></i></div>
-                <div class="stat-value gold-text mono-num" id="statSpent">💎 0</div>
+                <div class="stat-value gold-text mono-num" id="statSpent">$0.00</div>
                 <div class="stat-label">Total Spent</div>
             </div>
             <div class="stat-card">
@@ -281,7 +281,7 @@ function showAnnouncement(ann) {
     const giftBox = document.getElementById('announceGiftBox');
     if (ann.giftCode) {
         giftBox.style.display = 'block';
-        document.getElementById('announceGiftAmount').innerHTML = `<i class="fas fa-gift"></i> 💎 ${esc(String(ann.giftAmount))} gift included`;
+        document.getElementById('announceGiftAmount').innerHTML = `<i class="fas fa-gift"></i> ${srtxMoney.usd(ann.giftAmount)} gift included`;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     } else {
         giftBox.style.display = 'none';
@@ -315,7 +315,7 @@ document.getElementById('announceClaimBtn')?.addEventListener('click', async () 
             // src by SRT X CHEATS. Copy right SRT X CHEATS
             body: JSON.stringify({ code: currentAnnouncement.giftCode }),
         });
-        toast(`Claimed 💎 ${d.amountCredited}!`, 'success');
+        toast(`Claimed ${srtxMoney.usd(d.amountCredited)}!`, 'success');
         applyBalanceChange(d.newBalance);
         window.dismissAnnouncement();
     // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -341,7 +341,7 @@ async function loadBalance() {
 }
 
 function applyBalance(d) {
-        document.getElementById('dashBalance').textContent = d.balance;
+        document.getElementById('dashBalance').textContent = srtxMoney.usd(d.balance);
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         const statusEl = document.getElementById('dashStatus');
         statusEl.textContent = d.requestStatus || 'Active';
@@ -350,7 +350,7 @@ function applyBalance(d) {
         document.getElementById('noticeText').textContent = d.adminMessage || 'Welcome to SRT X CHEATS.';
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         const drawerBal = document.getElementById('drawerBalance');
-        if (drawerBal) drawerBal.textContent = '💎 ' + d.balance;
+        if (drawerBal) drawerBal.textContent = srtxMoney.usd(d.balance);
         const drawerName = document.getElementById('drawerUserName');
         if (drawerName) drawerName.textContent = d.profileName || 'My Account';
 }
@@ -365,7 +365,7 @@ async function loadStats() {
 }
 
 function applyStats(s) {
-    document.getElementById('statSpent').textContent = '💎 ' + (s.spent || 0);
+    document.getElementById('statSpent').textContent = srtxMoney.usd(s.spent || 0);
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     document.getElementById('statOrders').textContent = s.orders || 0;
 }
@@ -380,22 +380,10 @@ function renderResellerProgress(profile) {
         const role = profile.role || 'user';
         const rl = document.getElementById('roleLinkCard');
         if (role === 'pro_reseller') { rl.href = '/subreseller.php'; document.getElementById('rlTitle').textContent = 'SUB RESELLER'; document.getElementById('rlSub').textContent = 'Create sub resellers, set your profit %, send balance'; rl.classList.remove('hidden'); }
-        else if ((role === 'user' || role === 'reseller') && !profile.managed) { rl.href = '/proid.php'; document.getElementById('rlTitle').textContent = 'Get a PRO RESELLER ID'; document.getElementById('rlSub').textContent = '💎 800 — user name + password login, lowest prices'; rl.classList.remove('hidden'); }
+        else if (role === 'user' && !profile.managed) { rl.href = '/proid.php'; document.getElementById('rlTitle').textContent = 'Get a PRO RESELLER ID'; document.getElementById('rlSub').textContent = '💎 800 — user name + password login, lowest prices'; rl.classList.remove('hidden'); }
         else rl.classList.add('hidden');
         const card = document.getElementById('resellerCard');
-        if (role !== 'user' || profile.managed) { card.classList.add('hidden'); return; }   // only plain users see the RESELLER unlock card (no PRO unlock card any more)
-        card.classList.remove('hidden');
-        const $ = (id) => document.getElementById(id);
-        const resDep = Number(profile.resellerDeposit) || 2000;
-
-        // RESELLER = ONE deposit of Rs 2000+
-        $('rcTitle').textContent = 'UNLOCK RESELLER MODE';
-        $('rcKeysItem').classList.add('hidden');
-        $('rpDepositValue').textContent = `Rs ${resDep} in one deposit`;
-        $('rcBtnText').textContent = `Deposit Rs ${resDep} to unlock`;
-        $('resellerHint').textContent = `Make ONE deposit of Rs ${resDep} or more. Small top-ups (100, 200 ...) are not added together.`;
-        $('rcBenefitLabel').textContent = "What's the benefit of Reseller Mode?";
-        $('rcBenefit').innerHTML = 'Resellers buy every product at a discounted price — <span class="rp-benefit-price"><s>💎 100</s> → <b>💎 50</b></span>';
+        card.classList.add('hidden');   // reseller mode was removed: nothing to unlock any more
     } catch (e) {
     }
 }
@@ -418,7 +406,7 @@ function renderLeaderboard(rows) {
             <div class="lb-name-wrap"><span class="lb-name">${esc(r.name)}</span>${crown}</div>
             <div class="lb-stats">
                 <span class="lb-keys"><i class="fas fa-key"></i> ${r.totalKeysBought}</span>
-                <span class="lb-spent gold-text">💎 ${r.totalSpent}</span>
+                <span class="lb-spent gold-text">${srtxMoney.usd(r.totalSpent)}</span>
             </div>
             <a href="/othersprofile.php?uid=${encodeURIComponent(r.uid)}" class="btn btn-ghost lb-view">View</a>
         </div>`;

@@ -15,7 +15,7 @@ require __DIR__ . '/includes/nav.php';
         <?php $fpHideBanner = true; require __DIR__ . '/includes/topup-warning.php'; ?>
 
         <div class="store-balance-chip tilt">
-            <div><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> <span class="mono-num gold-text" id="balAmount" style="font-weight:800;font-size:16px">💎 —</span></div>
+            <div><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> <span class="mono-num gold-text" id="balAmount" style="font-weight:800;font-size:16px">$—</span></div>
             <div style="display:flex;gap:14px">
                 <a href="/store.php#redeem" style="font-size:11px;font-weight:700;color:var(--neon-green);text-decoration:none"><i class="fas fa-gift"></i> Redeem Code</a>
                 <a href="/admin/owner.php" style="font-size:11px;font-weight:700;color:var(--neon-purple);text-decoration:none"><i class="fas fa-circle-plus"></i> Add Balance</a>
@@ -728,8 +728,8 @@ document.getElementById('redeemSubmitBtn').onclick = async () => {
     try {
         const d = await backendFetch('/api/user/redeem', { method: 'POST', body: JSON.stringify({ code }) });
         // src by SRT X CHEATS. Copy right SRT X CHEATS
-        toast(`Rs ${d.amountCredited} credited!`, 'success');
-        document.getElementById('balAmount').textContent = d.newBalance;
+        toast(`${srtxMoney.usd(d.amountCredited)} credited!`, 'success');
+        document.getElementById('balAmount').textContent = srtxMoney.usd(d.newBalance);
         applyBalanceChange(d.newBalance);
         input.value = '';
         closeModal('redeemModal');
@@ -791,17 +791,17 @@ async function loadBalance() {
 function applyBalanceLight(d) {
     userState = d;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
-    document.getElementById('balAmount').textContent = d.balance;
+    document.getElementById('balAmount').textContent = srtxMoney.usd(d.balance);
     const drawerBal = document.getElementById('drawerBalance');
-    if (drawerBal) drawerBal.textContent = '💎 ' + d.balance;
+    if (drawerBal) drawerBal.textContent = srtxMoney.usd(d.balance);
 }
 
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 function applyBalance(d) {
         userState = d;
-        document.getElementById('balAmount').textContent = d.balance;
+        document.getElementById('balAmount').textContent = srtxMoney.usd(d.balance);
         const drawerBal = document.getElementById('drawerBalance');
-        if (drawerBal) drawerBal.textContent = '💎 ' + d.balance;
+        if (drawerBal) drawerBal.textContent = srtxMoney.usd(d.balance);
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         const drawerName = document.getElementById('drawerUserName');
         if (drawerName) drawerName.textContent = d.profileName || 'My Account';
@@ -980,7 +980,7 @@ function renderCatalog() {
                     <div class="product-title">${esc(row)}</div>
                     <div class="product-rating">${starsHtml(p.rating, p.reviewCount)}</div>
                     <ul class="ss-features">${feats}</ul>
-                    <div class="product-price-live">Rs ${p.price}</div>
+                    <div class="product-price-live">${srtxMoney.usd(p.price)}</div>
                     <div class="product-actions">
                         <button class="btn-buy" type="button" ${locked ? 'disabled' : ''} onclick="window.__buyShopSrc(${gi})"><i class="fas fa-cart-shopping"></i> ${locked ? (isMaintenanceProduct(p) ? 'Maintenance' : 'Sold Out') : 'Buy'}</button>
                     </div>
@@ -1004,7 +1004,7 @@ function renderCatalog() {
                 <div class="product-body">
                     <div class="product-title">${esc(row)}</div>
                     <div class="product-rating">${starsHtml(p.rating, p.reviewCount)}</div>
-                    <div class="product-price-live">Rs ${p.price}</div>
+                    <div class="product-price-live">${srtxMoney.usd(p.price)}</div>
                     <div class="product-actions">
                         <button class="btn-buy" type="button" onclick="window.__viewWaDetails(${gi})"><i class="fas fa-circle-info"></i> View Details</button>
                         <a href="${waLink}" target="_blank" class="btn-download" onclick="event.stopPropagation()">
@@ -1049,7 +1049,7 @@ function renderCatalog() {
                     <i class="fas fa-clock"></i> ${items.filter(it => !isMaintenanceProduct(it) && !isOutOfStockProduct(it)).length} duration${items.filter(it => !isMaintenanceProduct(it) && !isOutOfStockProduct(it)).length === 1 ? '' : 's'} available
                     <span>Tap Buy to select</span>
                 </div>
-                <div class="product-price-live">${locked && !defaultItem ? 'Unavailable' : `From Rs ${defaultItem.price}`}</div>
+                <div class="product-price-live">${locked && !defaultItem ? 'Unavailable' : `From ${srtxMoney.usd(defaultItem.price)}`}</div>
                 <div class="product-actions">
                     ${locked
                         // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -1080,7 +1080,7 @@ window.__buyShopSrc = (gi) => {
     if (!p || p.type !== 'shopsrc') return;
     pendingShopSrc = p;
     document.getElementById('ssTitle').textContent = lastGroups[gi].row;
-    document.getElementById('ssPrice').textContent = `Rs ${p.price}`;
+    document.getElementById('ssPrice').textContent = srtxMoney.usd(p.price);
     openModal('shopSrcModal');
 };
 document.getElementById('ssConfirmBtn').addEventListener('click', async (ev) => {
@@ -1099,7 +1099,7 @@ document.getElementById('ssConfirmBtn').addEventListener('click', async (ev) => 
         closeModal('shopSrcModal');
         if (e.code === 'INSUFFICIENT_BALANCE') {
             if (e.body?.balance !== undefined) applyBalanceChange(e.body.balance);
-            toast(`Not enough balance — you need Rs ${e.body?.required ?? pendingShopSrc.price}. Please top up first.`, 'error');
+            toast(`Not enough balance — you need ${srtxMoney.usd(e.body?.required ?? pendingShopSrc.price)}. Please top up first.`, 'error');
         } else toast(e.message || 'Purchase failed', 'error');
     }
 });
@@ -1110,7 +1110,7 @@ window.__viewWaDetails = (gi) => {
     if (!p || p.type !== 'whatsapp') return;
     document.getElementById('waDetailsTitle').textContent = group.row;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
-    document.getElementById('waDetailsPrice').textContent = `Rs ${p.price}`;
+    document.getElementById('waDetailsPrice').textContent = srtxMoney.usd(p.price);
     document.getElementById('waDetailsBody').textContent = p.viewDetails || 'No additional details for this product.';
     const waText = encodeURIComponent(p.whatsappMessage || `Hi! I'm interested in ${group.row}`);
     document.getElementById('waDetailsChatBtn').href = `https://wa.me/${p.whatsappNumber}?text=${waText}`;
@@ -1137,7 +1137,7 @@ function planRowsHtml(items, gi) {
         <label class="pm2-opt${off ? ' off' : ''}" data-no-busy>
             <input type="radio" name="planOpt" value="${esc(it.sku)}" ${off ? 'disabled' : ''} ${sel ? 'checked' : ''}>
             <span class="pm2-radio"></span>
-            <span class="pm2-opt-txt"><span class="pm2-opt-dur">${esc(it.duration)}</span>${badge ? `<span class="pm2-badge">${badge}</span>` : ''}<span class="pm2-opt-price">Rs ${esc(it.price)}</span></span>
+            <span class="pm2-opt-txt"><span class="pm2-opt-dur">${esc(it.duration)}</span>${badge ? `<span class="pm2-badge">${badge}</span>` : ''}<span class="pm2-opt-price">${srtxMoney.usd(it.price)}</span></span>
         </label>`;
     }).join('') + `</div>`;
 }
@@ -1145,7 +1145,7 @@ function planRowsHtml(items, gi) {
 function planUpdateTotal() {
     const raw = catalog[planState.sku];
     const total = raw ? Number(raw.price) * planState.qty : 0;
-    document.getElementById('planTotal').textContent = `Rs ${total.toFixed(2)}`;
+    document.getElementById('planTotal').textContent = srtxMoney.usd(total);
     document.getElementById('planQty').textContent = planState.qty;
     document.getElementById('planBuyBtn').disabled = !raw;
 }
@@ -1199,7 +1199,7 @@ window.__buyRow = (sku, qtyIn) => {
             <div class="pm2c-line"><i class="far fa-clock"></i><span>Duration</span><b class="acc">${esc(p.duration)}</b></div>
             <div class="pm2c-line"><i class="fas fa-cube"></i><span>Quantity</span><b>${qty}</b></div>
         </div>
-        <div class="pm2c-total"><i class="fas fa-wallet"></i><span>Total</span><b>Rs ${(Number(p.price) * qty).toFixed(2)}</b></div>`;
+        <div class="pm2c-total"><i class="fas fa-wallet"></i><span>Total</span><b>${srtxMoney.usd(Number(p.price) * qty)}</b></div>`;
     // name + WhatsApp come from the profile; only ask when missing
     const nameEl = document.getElementById('payName'), waEl = document.getElementById('payWA');
     document.getElementById('payFields').classList.toggle('hidden', !!(nameEl.value.trim() && waEl.value.trim()));
@@ -1458,7 +1458,7 @@ async function runPurchase() {
 
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         if (lastBalance !== undefined) {
-            document.getElementById('balAmount').textContent = lastBalance;
+            document.getElementById('balAmount').textContent = srtxMoney.usd(lastBalance);
         }
     } catch (e) {
         closeModal('deliveryModal');

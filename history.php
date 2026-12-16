@@ -158,7 +158,7 @@ async function loadApi() {
 function syncApiTab() {
     const btn = document.getElementById('apiTabBtn');
     const role = cachePeek('profile')?.value?.role;
-    btn.classList.toggle('hidden', !(apiItems.length || role === 'reseller' || role === 'pro_reseller'));
+    btn.classList.toggle('hidden', !(apiItems.length || role === 'pro_reseller'));
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 }
 async function loadPayments() {

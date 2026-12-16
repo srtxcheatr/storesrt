@@ -14,7 +14,7 @@ require __DIR__ . '/includes/nav.php';
             <div class="dash-hero-top">
                 <div>
                     <div class="dash-hero-label"><i class="fas fa-wallet" style="color:var(--neon-amber)"></i> BALANCE</div>
-                    <div class="dash-hero-amount gold-text mono-num">💎 <span id="gbBalance">—</span></div>
+                    <div class="dash-hero-amount gold-text mono-num"><span id="gbBalance">$—</span></div>
                 </div>
                 <div class="dash-hero-status">
                     <div class="dim" style="font-size:11px"><i class="fas fa-robot" style="color:var(--neon-green)"></i> SERVICE</div>
@@ -135,7 +135,7 @@ require __DIR__ . '/includes/nav.php';
         <div class="gl-view" data-view="ask">
             <div class="gl-icon warn"><i class="fas fa-rotate-left"></i></div>
             <h3 class="gl-title" id="rfTitle">Refund this group?</h3>
-            <p class="gl-sub">We will ask FF Glory to refund this bot. If it is approved, your 💎 goes back to your balance. If it is not, you will see why and nothing changes.</p>
+            <p class="gl-sub">We will ask FF Glory to refund this bot. If it is approved, your credit goes back to your balance. If it is not, you will see why and nothing changes.</p>
             <div class="gl-meta" id="rfMeta"></div>
             <div class="gl-actions">
                 <button type="button" class="gl-btn ghost" id="rfCancel">Cancel</button>
@@ -827,7 +827,7 @@ function regionByName(name) {
 
 function paintBalance(v) {
     balance = (v === undefined || v === null) ? null : Number(v);
-    $('gbBalance').textContent = (balance === null || isNaN(balance)) ? '—' : balance;
+    $('gbBalance').textContent = (balance === null || isNaN(balance)) ? '—' : srtxMoney.usd(balance);
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     updateLaunch();
 }
@@ -871,14 +871,14 @@ function updateLaunch() {
         return;
     }
     // src by SRT X CHEATS. Copy right SRT X CHEATS
-    $('gbCost').innerHTML = `Cost: <b>1 Bot squad</b> <span style="opacity:.5">•</span> <span class="gb-price mono-num">💎 ${r.priceNrp}</span>`;
+    $('gbCost').innerHTML = `Cost: <b>1 Bot squad</b> <span style="opacity:.5">•</span> <span class="gb-price mono-num">${srtxMoney.usd(r.priceNrp)}</span>`;
     if (stock && stock.enabled && stock.available <= 0) {
         btn.disabled = true;
         btn.innerHTML = '<span class="btn-text"><i class="fas fa-box-open"></i> Out of stock</span>';
     } else if (balance !== null && balance < r.priceNrp) {
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         btn.disabled = true;
-        btn.innerHTML = `<span class="btn-text">Insufficient balance (Need 💎 ${r.priceNrp}, Have 💎 ${balance})</span>`;
+        btn.innerHTML = `<span class="btn-text">Insufficient balance (Need ${srtxMoney.usd(r.priceNrp)}, Have ${srtxMoney.usd(balance)})</span>`;
     } else {
         btn.disabled = false;
         btn.innerHTML = '<span class="btn-text"><i class="fas fa-rocket"></i> Launch Glory Bot</span>';
@@ -922,7 +922,7 @@ async function loadRegions() {
 function openSheet() {
     $('gbSheet').innerHTML = regions.map((r) => `
         <button type="button" class="gb-opt ${r.id === selected ? 'sel' : ''}" data-id="${esc(r.id)}">
-            <span class="gb-opt-l">${flagHtml(r)} <span>${esc(r.name)}</span> <span class="gb-opt-price">💎 ${r.priceNrp}</span></span>
+            <span class="gb-opt-l">${flagHtml(r)} <span>${esc(r.name)}</span> <span class="gb-opt-price">${srtxMoney.usd(r.priceNrp)}</span></span>
             <span class="gb-radio"></span>
         </button>`).join('');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -970,7 +970,7 @@ $('gbLaunchBtn').addEventListener('click', () => {
     if (stock && stock.enabled && stock.available <= 0) return toast('FF Glory Bot is out of stock right now', 'error');
     if (!/^\d{5,15}$/.test(clan)) { $('gbClan').focus(); return toast('Enter a valid Clan ID', 'error'); }
     glPending = { clan, r };
-    $('glMeta').innerHTML = `Clan <b>${esc(clan)}</b> &middot; ${esc(r.name)} &middot; <b>💎 ${esc(String(r.priceNrp))}</b>`;
+    $('glMeta').innerHTML = `Clan <b>${esc(clan)}</b> &middot; ${esc(r.name)} &middot; <b>${srtxMoney.usd(r.priceNrp)}</b>`;
     glState('warn');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     glOpen();
@@ -1458,7 +1458,7 @@ function rfClose() {
 }
 function openRefund(g) {
     rfGroup = g;
-    $('rfMeta').innerHTML = `Group <b>#${esc(g.groupId)}</b> &middot; Clan ${esc(g.clanId)} &middot; <b>💎 ${esc(String(g.price ?? '—'))}</b>`;
+    $('rfMeta').innerHTML = `Group <b>#${esc(g.groupId)}</b> &middot; Clan ${esc(g.clanId)} &middot; <b>${g.price == null ? '—' : srtxMoney.usd(g.price)}</b>`;
     rfState('ask');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     rfOv.classList.remove('closing', 'hidden'); document.body.style.overflow = 'hidden';
@@ -1479,7 +1479,7 @@ $('rfGo').addEventListener('click', async () => {
         paintBalance(d.newBalance);
         D.delete(g.groupId);
         // src by SRT X CHEATS. Copy right SRT X CHEATS
-        $('rfOk').textContent = `💎 ${d.refunded} was added back to your balance.`;
+        $('rfOk').textContent = `${srtxMoney.usd(d.refunded)} was added back to your balance.`;
         rfState('ok');
         loadGroups();
     } catch (e) {

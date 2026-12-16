@@ -429,7 +429,14 @@ document.getElementById('openLogin').onclick = (e) => { e.preventDefault(); show
 if (new URLSearchParams(location.search).get('pro') !== null) showTab('pro');
 
 // ---- Pro login: user name + password. ANY failed attempt shows the fake "403 Access Denied" screen and plays the sound.
-const deny = { au: null, timer: null };
+const deny = { au: null, timer: null, blocked: false };
+// The backend blocks this IP for 15 minutes; the cookie makes every page of the site show the denied screen at once.
+function markBlocked(until, requestId) {
+    if (!(until > Date.now())) return;
+    deny.blocked = true;
+    const rid = /^[0-9a-f]{7}$/.test(String(requestId || '')) ? '.' + requestId : '';
+    document.cookie = 'srtx_deny=' + Math.round(until) + rid + '; path=/; max-age=' + Math.ceil((until - Date.now()) / 1000) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+}
 function showDenied(requestId) {
     const now = new Date();
     const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -445,6 +452,7 @@ function showDenied(requestId) {
     deny.au.onended = allow; clearTimeout(deny.timer); deny.timer = setTimeout(allow, 12000);
     scr.onclick = () => {
         if (!closable) return;
+        if (deny.blocked) { location.reload(); return; }       // blocked: the refreshed page is the permanent Access Denied screen
         scr.classList.add('hidden');
         try { deny.au.pause(); } catch (_) {}
         document.getElementById('proPass').value = '';
@@ -463,7 +471,8 @@ document.getElementById('proLoginBtn').onclick = async () => {
         const base = String(window.BACKEND_URL || '').replace(/\/+$/, '');
         const r = await withSlowGuard(fetch(`${base}/api/pro-login/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }), 'pro');
         let d = {}; try { d = await r.json(); } catch (_) {}
-        if (r.status === 401) { setButtonLoading(btn, false); showDenied(d.requestId); return; }
+        if (r.status === 403 && d.code === 'IP_BLOCKED') { markBlocked(d.until, d.requestId); location.reload(); return; }
+        if (r.status === 401) { setButtonLoading(btn, false); if (d.blocked) markBlocked(d.until, d.requestId); showDenied(d.requestId); return; }
         if (r.status === 429) { setButtonLoading(btn, false); return showAuthError('Too many attempts. Please wait a few minutes and try again.'); }
         if (!r.ok || !d.token) { setButtonLoading(btn, false); return showAuthError('Login is not available right now. Please try again.'); }
         await withSlowGuard(signInWithCustomToken(auth, d.token), 'pro');
