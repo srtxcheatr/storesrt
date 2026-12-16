@@ -75,20 +75,22 @@ require_once __DIR__ . '/../includes/nav.php';
     </div>
 
 
-    <div class="amt-section-label" id="amtLabel">Choose an amount (1 Rs = 1 NRP)</div>
+    <div class="amt-section-label" id="amtLabel">Choose an amount</div>
     <div class="amt-chip-grid" id="amountPresets"></div>
 
     <div class="field" style="margin-top:14px" id="customField">
-      <label><i class="fas fa-pen"></i> Or enter a custom amount (Rs)</label>
-      <input type="number" id="customAmount" placeholder="e.g. 750" min="50" step="1" inputmode="numeric">
+      <label><i class="fas fa-pen"></i> Or enter a custom amount ($)</label>
+      <input type="number" id="customAmount" placeholder="e.g. 10" min="1" step="1" inputmode="numeric">
     </div>
+
+    <div class="dim" id="payHint" style="font-size:12.5px;text-align:center;margin-top:10px;min-height:18px"></div>
 
     <div class="profile-missing-note hidden" id="profileMissingNote">
       <i class="fas fa-circle-info"></i> Your name/number isn't set yet. <a href="/profile.php">Complete your profile</a> first so the owner can identify your deposit.
     </div>
 
     <button type="button" class="btn btn-solid" id="qrPayBtn" style="margin-top:16px;width:100%">
-      <span class="btn-text"><i class="fas fa-qrcode"></i> Pay with QR (min Rs 100)</span>
+      <span class="btn-text"><i class="fas fa-qrcode"></i> Pay with QR</span>
     </button>
     <div class="pay-or">or</div>
     <button type="button" class="btn btn-ghost" id="depositBtn" style="margin-top:8px;width:100%">
@@ -185,16 +187,20 @@ require_once __DIR__ . '/../includes/nav.php';
 
 <script type="module">
 // src by SRT X CHEATS. Copy right SRT X CHEATS
-import { requireAuth, getData, toast, backendFetch, cacheClear } from '/assets/js/app.js?v=20261120-1';
+import { requireAuth, getData, toast, backendFetch, cacheClear } from '/assets/js/app.js?v=20261216-1';
 
-const AMOUNT_PRESETS = [100, 300, 500, 1000, 2000, 5000];
-// Pro Reseller sees fixed diamond packages (sent by the server in the profile: depositPackages); everyone else the old list.
-let PACKAGES = null;          // [{diamonds, pay}]
-let qrDiamonds = null;
-// src by SRT X CHEATS. Copy right SRT X CHEATS
-const MIN_AMOUNT = 50;
-const QR_MIN_AMOUNT = 100;
+// Top-up is chosen in $ (1$ = X NRP, set by the admin). A USER pays Rs = NRP. A PRO RESELLER pays 10% extra:
+//   $4 = 100 NRP -> Rs 110,  $8 = 200 NRP -> Rs 220,  $12 = 300 NRP -> Rs 330 ...
+const USD_PRESETS = [4, 8, 12, 20, 40, 80];
+let FEE_PCT = 0;              // 10 for a pro reseller (sent by the server in the profile: depositFeePct)
+let qrDiamonds = null;        // NRP that will be credited (sent for a pro so the server can check the charge)
+let payRs = 0;                // Rs the user has to pay
+const QR_MIN_AMOUNT = 100;    // minimum Rs
 
+const quoteUsd = (usd) => {
+    const credit = Math.round(Number(usd) * srtxMoney.rate());
+    return { credit, pay: FEE_PCT ? Math.ceil(credit * (1 + FEE_PCT / 100) - 1e-9) : credit };
+};
 const amountInput = document.getElementById('customAmount');
 const chipGrid = document.getElementById('amountPresets');
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -203,41 +209,28 @@ const missingNote = document.getElementById('profileMissingNote');
 
 let profileCache = null;
 
-// src by SRT X CHEATS. Copy right SRT X CHEATS
 function renderPresets() {
-    if (PACKAGES) {
-        // PRO RESELLER list: 500 💎 = Rs 570 ...
-        document.getElementById('amtLabel').textContent = 'Choose a diamond package';
-        document.getElementById('customField').classList.add('hidden');
-        chipGrid.style.gridTemplateColumns = '1fr';
-        chipGrid.innerHTML = PACKAGES.map(p =>
-            `<button type="button" class="amt-chip" data-amt="${p.pay}" data-dia="${p.diamonds}">${srtxMoney.usd(p.diamonds)} = Rs ${p.pay}</button>`
-        ).join('');
-    } else {
-        document.getElementById('amtLabel').textContent = 'Choose an amount (1 Rs = 1 NRP)';
-        document.getElementById('customField').classList.remove('hidden');
-        chipGrid.style.gridTemplateColumns = '';
-        chipGrid.innerHTML = AMOUNT_PRESETS.map(v =>
-            `<button type="button" class="amt-chip" data-amt="${v}">Rs ${v}</button>`
-        ).join('');
-    }
+    document.getElementById('customField').classList.remove('hidden');
+    chipGrid.innerHTML = USD_PRESETS.map(u => {
+        const q = quoteUsd(u);
+        return `<button type="button" class="amt-chip" data-usd="${u}">$${u} = Rs ${q.pay}</button>`;
+    }).join('');
     chipGrid.querySelectorAll('.amt-chip').forEach(btn => {
-        // src by SRT X CHEATS. Copy right SRT X CHEATS
-        btn.addEventListener('click', () => {
-            amountInput.value = btn.dataset.amt;
-            qrDiamonds = btn.dataset.dia ? Number(btn.dataset.dia) : null;
-            syncActiveChip();
-        });
+        btn.addEventListener('click', () => { amountInput.value = btn.dataset.usd; syncActiveChip(); });
     });
-// src by SRT X CHEATS. Copy right SRT X CHEATS
+    syncActiveChip();
 }
 
 function syncActiveChip() {
-    const val = amountInput.value;
-    chipGrid.querySelectorAll('.amt-chip').forEach(b => b.classList.toggle('active', b.dataset.amt === val));
-    if (!PACKAGES) qrDiamonds = null;
-// src by SRT X CHEATS. Copy right SRT X CHEATS
+    const usd = Number(amountInput.value) || 0;
+    const q = usd > 0 ? quoteUsd(usd) : { credit: 0, pay: 0 };
+    payRs = q.pay;
+    qrDiamonds = FEE_PCT && q.credit > 0 ? q.credit : null;
+    chipGrid.querySelectorAll('.amt-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.usd) === usd));
+    const hint = document.getElementById('payHint');
+    if (hint) hint.innerHTML = q.pay > 0 ? `You pay <b>Rs ${q.pay}</b> &rarr; you get <b>${srtxMoney.usd(q.credit)}</b>${FEE_PCT ? ` <span style="opacity:.7">(includes ${FEE_PCT}% charge)</span>` : ''}` : '';
 }
+document.addEventListener('srtx-rate', renderPresets);
 amountInput.addEventListener('input', syncActiveChip);
 
 document.getElementById('clearCacheBtn').addEventListener('click', async (e) => {
@@ -259,10 +252,9 @@ const closeOv = (id) => $(id).classList.add('hidden');
 function setBusy(btn, on) { btn.classList.toggle('loading', on); btn.disabled = on; }
 
 $('qrPayBtn').addEventListener('click', () => {
-    const amount = parseInt(amountInput.value, 10);
+    const amount = payRs;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
-    if (PACKAGES && !qrDiamonds) { toast('Choose a diamond package first', 'error'); return; }
-    if (!amount || amount < QR_MIN_AMOUNT) { toast(`Enter an amount of at least Rs ${QR_MIN_AMOUNT}`, 'error'); return; }
+    if (!amount || amount < QR_MIN_AMOUNT) { toast(`Enter an amount of at least ${srtxMoney.usd(QR_MIN_AMOUNT)}`, 'error'); return; }
     qrAmount = amount;
     $('qrAmt').textContent = `Rs ${amount}`;
     $('txAmt').textContent = qrDiamonds ? `Rs ${amount} (${srtxMoney.usd(qrDiamonds)})` : `Rs ${amount} (${srtxMoney.usd(amount)})`;
@@ -404,7 +396,7 @@ requireAuth(async (user) => {
 
     try {
         profileCache = await getData('profile');
-        if (Array.isArray(profileCache?.depositPackages) && profileCache.depositPackages.length) { PACKAGES = profileCache.depositPackages; renderPresets(); }
+        if (Number(profileCache?.depositFeePct) > 0) { FEE_PCT = Number(profileCache.depositFeePct); renderPresets(); }
         // src by SRT X CHEATS. Copy right SRT X CHEATS
         document.getElementById('ownerBalance').textContent = srtxMoney.usd(profileCache?.balance ?? 0);
         if (window.srtxRenderFakePay) window.srtxRenderFakePay(profileCache);
