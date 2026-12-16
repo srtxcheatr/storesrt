@@ -395,7 +395,7 @@ export function renderAvatar(el, url, fallbackText = '?') {
 export function paintDrawerBalance(balance) {
   const el = document.getElementById('drawerBalance');
   if (!el || balance === undefined || balance === null || balance === '' || isNaN(Number(balance))) return;
-  el.textContent = srtxMoney.usd(balance);
+  el.textContent = window.srtxMoney ? srtxMoney.usd(balance) : '$' + (Number(balance) / 25).toFixed(2);
 }
 function paintDrawerFromCache() {
   const c = cachePeek('profile');
