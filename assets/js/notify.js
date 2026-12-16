@@ -36,7 +36,7 @@ async function enablePush(silent = false) {
   try {
     if (!('PushManager' in window) || !('serviceWorker' in navigator)) throw new Error('This browser does not support push notifications.');
     if (Notification.permission !== 'granted' && (silent || await Notification.requestPermission() !== 'granted')) throw new Error('Notifications are blocked in your browser.');
-    await navigator.serviceWorker.register('/srt-push-sw.js');
+    await navigator.serviceWorker.register('/srt-push-sw.js?b=' + encodeURIComponent(String(window.BACKEND_URL || '').trim()));
     const reg = await navigator.serviceWorker.ready;
     const key = Uint8Array.from(atob(pushKey.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
