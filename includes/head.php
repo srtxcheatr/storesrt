@@ -3,18 +3,20 @@ require_once __DIR__ . '/config.php';
 if (!headers_sent()) { header('Cache-Control: no-cache, must-revalidate'); } // always fetch fresh HTML so new ?v= asset links load
 
 $fxPage   = $currentPage ?? '';
-// NRP per $1, read from the backend and cached 60 s in a temp file (falls back to the last value, then 25)
-if (!function_exists('srtx_nrp_per_usd')) { function srtx_nrp_per_usd(): float {
+// /api/currency (NRP per $1 + LIVE usdt / inr / bdt per 1 NRP), cached 60 s in a temp file (falls back to the last value, then 25)
+if (!function_exists('srtx_currency_info')) { function srtx_currency_info(): array {
     $f = sys_get_temp_dir() . '/srtx_rate.json';
     $c = is_readable($f) ? json_decode((string) @file_get_contents($f), true) : null;
-    if (is_array($c) && (time() - (int) ($c['t'] ?? 0)) < 60 && (float) ($c['r'] ?? 0) > 0) return (float) $c['r'];
-    $ctx = stream_context_create(['http' => ['timeout' => 1.2, 'ignore_errors' => true]]);
+    if (is_array($c) && (time() - (int) ($c['t'] ?? 0)) < 60 && (float) ($c['r'] ?? 0) > 0) return ['r' => (float) $c['r'], 'fx' => $c['fx'] ?? null];
+    $ctx = stream_context_create(['http' => ['timeout' => 1.8, 'ignore_errors' => true]]);
     $raw = @file_get_contents(rtrim(BACKEND_URL, '/') . '/api/currency', false, $ctx);
     $j = $raw ? json_decode($raw, true) : null;
     $r = is_array($j) ? (float) ($j['nrpPerUsd'] ?? 0) : 0.0;
-    if ($r > 0) { @file_put_contents($f, json_encode(['t' => time(), 'r' => $r]), LOCK_EX); return $r; }
-    return (is_array($c) && (float) ($c['r'] ?? 0) > 0) ? (float) $c['r'] : 25.0;
+    $fx = (is_array($j) && is_array($j['fx'] ?? null) && (float) ($j['fx']['usdtPerNrp'] ?? 0) > 0) ? $j['fx'] : null;
+    if ($r > 0) { @file_put_contents($f, json_encode(['t' => time(), 'r' => $r, 'fx' => $fx ?? ($c['fx'] ?? null)]), LOCK_EX); return ['r' => $r, 'fx' => $fx ?? ($c['fx'] ?? null)]; }
+    return (is_array($c) && (float) ($c['r'] ?? 0) > 0) ? ['r' => (float) $c['r'], 'fx' => $c['fx'] ?? null] : ['r' => 25.0, 'fx' => null];
 } }
+if (!function_exists('srtx_nrp_per_usd')) { function srtx_nrp_per_usd(): float { return (float) srtx_currency_info()['r']; } }
 $fxOff    = ($bodyClass ?? '') === 'boot-body';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 ?>
@@ -97,7 +99,9 @@ $seoTitle  = $pageTitle ?? $siteName;
 <script>
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     window.BACKEND_URL = "<?= BACKEND_URL ?>";
-    window.SRTX_RATE = <?= (float) srtx_nrp_per_usd() ?>;   // NRP per $1 (admin panel -> currency)
+    <?php $srtxCur = srtx_currency_info(); ?>
+    window.SRTX_RATE = <?= (float) $srtxCur['r'] ?>;   // NRP per $1 (admin panel -> currency)
+    window.SRTX_FX = <?= json_encode($srtxCur['fx']) ?>;   // live USDT / INR / BDT per 1 NRP (or null)
     window.WELCOME_REDIRECT_URL = <?= json_encode(defined('WELCOME_REDIRECT_URL') ? WELCOME_REDIRECT_URL : '') ?>;
     window.FIREBASE_CONFIG = <?= FIREBASE_CONFIG_JSON ?>;
 
@@ -120,7 +124,7 @@ $seoTitle  = $pageTitle ?? $siteName;
         } catch (e) {  }
     })();
 </script>
-<script src="/assets/js/money.js?v=20261216-1"></script>
+<script src="/assets/js/money.js?v=20261217-1"></script>
 <script src="/assets/js/toast.js?v=20261014-2"></script>
 <script src="/assets/js/ban.js?v=20261215-1"></script>
 <script src="/assets/js/busy.js?v=20261025-3"></script>
