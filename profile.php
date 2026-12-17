@@ -42,6 +42,13 @@ require __DIR__ . '/includes/nav.php';
             </div>
         </div>
 
+        <div class="section-divider"><i class="fas fa-coins"></i> Display Currency</div>
+        <div class="panel tilt" id="currencyPanel">
+            <div class="field-hint" style="margin-bottom:10px">Choose how balance and prices are shown on the whole site. USDT, BD Taka and INR use live rates.</div>
+            <div id="curOptions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
+            <div class="field-hint" id="curPreview" style="line-height:1.7"></div>
+        </div>
+
         <div class="section-divider"><i class="fas fa-shield-halved"></i> Security</div>
         <div class="panel tilt">
             <div class="field"><label>Current Password</label><input type="password" id="curPass" autocomplete="current-password"></div>
@@ -515,6 +522,38 @@ document.getElementById('completeProfileBtn').onclick = async () => {
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 })();
 
+
+// ───────── display currency (saved on this device, applied on every page) ─────────
+(function () {
+    const box = document.getElementById('curOptions'), prev = document.getElementById('curPreview');
+    if (!box || !window.srtxMoney) return;
+    const M = window.srtxMoney;
+    const icon = { CREDIT: 'fa-dollar-sign', NRP: 'fa-coins', USDT: 'fa-circle-dollar-to-slot', BDT: 'fa-bangladeshi-taka-sign', INR: 'fa-indian-rupee-sign' };
+    function render() {
+        const cur = M.currency();
+        box.innerHTML = M.list.map((c) => {
+            const live = M.ready(c.code), on = c.code === cur;
+            return `<button type="button" class="btn ${on ? 'btn-solid' : 'btn-ghost'}" data-cur="${c.code}" style="padding:12px 8px;text-align:center;line-height:1.3;${live ? '' : 'opacity:.55'}">
+                <i class="fas ${icon[c.code] || 'fa-coins'}"></i> <b>${c.label}</b><br><small style="opacity:.75">${live ? c.note : 'rate loading…'}</small></button>`;
+        }).join('');
+        const fx = M.fx(), sample = 1000;
+        const lines = [`<b>Example:</b> ${sample} NRP = ${M.fmt(sample, M.ready(cur) ? cur : 'CREDIT')}`];
+        if (fx && fx.nprPerUsdt) {
+            lines.push(`1 USDT = ${fx.nprPerUsdt} NRP`);
+            if (fx.inrPerNrp) lines.push(`1 NRP = ${fx.inrPerNrp} INR &middot; ${fx.bdtPerNrp} BDT`);
+            if (fx.updatedAt) lines.push(`<span style="opacity:.7">Live rate updated ${new Date(fx.updatedAt).toLocaleTimeString()}</span>`);
+        } else lines.push('<span style="opacity:.7">Live rates are not available right now. USDT / BDT / INR will work as soon as they load.</span>');
+        prev.innerHTML = lines.join('<br>');
+    }
+    box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-cur]'); if (!b) return;
+        if (!M.ready(b.dataset.cur)) { toast('Live rate is loading, try again in a moment', 'error'); return; }
+        M.setCurrency(b.dataset.cur); render();
+        toast('Currency changed to ' + (M.list.find((c) => c.code === b.dataset.cur) || {}).label, 'success');
+    });
+    document.addEventListener('srtx-fx', render);
+    render();
+})();
 </script>
 </body>
 </html>
