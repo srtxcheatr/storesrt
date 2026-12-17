@@ -192,6 +192,7 @@ import { requireAuth, getData, toast, backendFetch, cacheClear } from '/assets/j
 // Top-up is chosen in $ (1$ = X NRP, set by the admin). A USER pays Rs = NRP. A PRO RESELLER pays 10% extra:
 //   $4 = 100 NRP -> Rs 110,  $8 = 200 NRP -> Rs 220,  $12 = 300 NRP -> Rs 330 ...
 const USD_PRESETS = [4, 8, 12, 20, 40, 80];
+if (window.srtxMoney && srtxMoney.pin) srtxMoney.pin('CREDIT');   // top-up amounts are chosen in $ credit, so this page always shows $
 let FEE_PCT = 0;              // 10 for a pro reseller (sent by the server in the profile: depositFeePct)
 let qrDiamonds = null;        // NRP that will be credited (sent for a pro so the server can check the charge)
 let payRs = 0;                // Rs the user has to pay
