@@ -180,6 +180,22 @@ document.addEventListener('DOMContentLoaded', () => {
 <?php if (!$isGuestPage): ?>
 <?php $proCard = false; require __DIR__ . '/pro-reseller.php'; ?>
 <script type="module">
+// Refer link backup: if a refer code is still remembered after login (Google, email ...), claim it now. Only new accounts accept it.
+import { backendFetch, toast } from '/assets/js/app.js?v=20261216-1';
+(async () => {
+    let code = ''; try { code = localStorage.getItem('srtx_ref') || ''; } catch (e) {}
+    if (!code) return;
+    try {
+        const r = await backendFetch('/api/referral/claim', { method: 'POST', body: JSON.stringify({ code }) });
+        try { localStorage.removeItem('srtx_ref'); } catch (e) {}
+        if (r.applied) toast('Referral added ✅' + (r.by ? ' — invited by ' + r.by : ''), 'success');
+        else if (r.reason === 'not_new') toast('Referral not added: it is only for brand-new accounts', 'error');
+        else if (r.reason === 'invalid_code') toast('Referral code is not valid', 'error');
+    } catch (e) { /* not signed in yet / server asleep: the code stays remembered and is tried on the next page */ }
+})();
+</script>
+
+<script type="module">
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 // Order-status icon: visible only when the user has a shop-project order; opens the live tracker.
 import { backendFetch, toast } from '/assets/js/app.js?v=20261216-1';
