@@ -58,6 +58,11 @@ require __DIR__ . '/includes/head.php';
         <button type="button" class="auth-tab" data-tab="pro" role="tab"><i class="fas fa-crown"></i> Pro Login</button>
     </div>
 
+    <div id="refBanner" class="panel hidden" style="margin-bottom:12px;border-color:var(--neon-purple);font-size:13px;line-height:1.6;text-align:center">
+        <i class="fas fa-gift" style="color:var(--neon-amber)"></i> Referral code <b id="refBannerCode" style="font-family:var(--font-mono);letter-spacing:1px"></b>
+        <span id="refBannerBy"></span><br><span class="dim" style="font-size:12px">Create your account (email or Google) and it is added automatically.</span>
+    </div>
+
     <div class="panel tilt form-pane" id="loginPane">
         <div class="prompt-header"><i class="fas fa-right-to-bracket"></i> ACCOUNT LOGIN</div>
         <div class="field">
@@ -111,6 +116,11 @@ require __DIR__ . '/includes/head.php';
         <div class="field">
             <label><i class="fas fa-lock"></i> Confirm Password</label>
             <input type="password" id="regPassConfirm" placeholder="Repeat your password" autocomplete="new-password">
+        </div>
+        <div class="field">
+            <label><i class="fas fa-gift"></i> Referral code (optional)</label>
+            <input type="text" id="regRef" placeholder="SRTXXXXXXXX" autocomplete="off" maxlength="12" autocapitalize="characters" spellcheck="false">
+            <div class="dim" id="regRefInfo" style="font-size:11px;margin-top:4px"></div>
         </div>
         <button class="btn btn-solid" id="signupBtn" style="margin-bottom:10px"><i class="fas fa-user-check"></i> Create Account</button>
         <div class="auth-divider">or</div>
@@ -201,10 +211,39 @@ setTimeout(function () {
 }, 8000);
 </script>
 <script type="module">
-// refer link (login.php?ref=CODE): remember the code until the new account is created
-try { const r = new URLSearchParams(location.search).get('ref'); if (r) localStorage.setItem('srtx_ref', r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)); } catch (e) {}
-const refCode = () => { try { return localStorage.getItem('srtx_ref') || ''; } catch (e) { return ''; } };
-const refDone = () => { try { localStorage.removeItem('srtx_ref'); } catch (e) {} };
+// refer link (login.php?ref=CODE): remember the code, show it, and fill the sign-up field
+const normRef = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+try { const r = normRef(new URLSearchParams(location.search).get('ref')); if (r) localStorage.setItem('srtx_ref', r); } catch (e) {}
+const refCode = () => {                                    // the typed field wins, then the remembered code
+    const el = document.getElementById('regRef'); const v = el ? normRef(el.value) : '';
+    if (v) return v;
+    try { return normRef(localStorage.getItem('srtx_ref')); } catch (e) { return ''; }
+};
+let refCheckTimer = null;
+async function checkRef() {
+    const c = refCode(), info = document.getElementById('regRefInfo'), ban = document.getElementById('refBanner');
+    document.getElementById('refBannerCode').textContent = c;
+    ban.classList.toggle('hidden', !c);
+    if (c.length < 6) { info.textContent = ''; document.getElementById('refBannerBy').textContent = ''; return; }
+    try {
+        const base = String(window.BACKEND_URL || '').replace(/\/+$/, '');
+        const d = await (await fetch(base + '/api/referral/check?code=' + encodeURIComponent(c))).json();
+        info.style.color = d.valid ? 'var(--neon-green, #22c55e)' : 'var(--neon-red, #ef4444)';
+        info.textContent = d.valid ? '✅ Valid code' + (d.by ? ' — invited by ' + d.by : '') : '⚠️ This code is not valid';
+        document.getElementById('refBannerBy').textContent = d.valid && d.by ? '(invited by ' + d.by + ')' : '';
+    } catch (e) { info.textContent = ''; }
+}
+{
+    const el = document.getElementById('regRef');
+    el.value = refCode();
+    el.addEventListener('input', () => {
+        el.value = normRef(el.value);
+        try { if (el.value) localStorage.setItem('srtx_ref', el.value); else localStorage.removeItem('srtx_ref'); } catch (e) {}
+        clearTimeout(refCheckTimer); refCheckTimer = setTimeout(checkRef, 400);
+    });
+    checkRef();
+}
+const refDone = (r) => { if (r && r.referral && (r.referral.ok || ['invalid_code', 'not_new', 'self', 'loop', 'already_referred'].includes(r.referral.reason))) { try { localStorage.removeItem('srtx_ref'); } catch (e) {} } };   // keep the code when the server could not answer: it is claimed again on the next page
 
 import {
     auth, checkAuthOnce, backendFetch, toast, setButtonLoading, enableTilt,
@@ -241,7 +280,7 @@ let bootError = null;
 
 async function afterAuth(profileFields) {
     markLogin();                                       // starts the 2-hour login session
-    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ ...(profileFields || {}), refCode: refCode() }) }); refDone(); } catch (e) { console.error(e); }
+    try { refDone(await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ ...(profileFields || {}), refCode: refCode() }) })); } catch (e) { console.error(e); }
     try { sessionStorage.setItem('srtx_session_inited', '1'); } catch (e) {}
     window.location.href = '/dashboard.php';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -358,7 +397,7 @@ async function finishGoogle(user, isNew) {
     finishing = true;
     busy.show('Signing you in…', 'Almost done, loading your account.');
     if (isNew) {
-        try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ refCode: refCode() }) }); refDone(); } catch (e) { console.error(e); }
+        try { refDone(await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ refCode: refCode() }) })); } catch (e) { console.error(e); }
         window.location.href = '/profile.php?complete=1';
         return;
     }
