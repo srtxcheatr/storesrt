@@ -86,7 +86,7 @@ const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 let data = null;
 
 const post = (path, body) => backendFetch('/api/sub-reseller' + path, { method: 'POST', body: JSON.stringify(body || {}) });
-const pctOptions = (sel) => data.percents.map((p) => `<option value="${p}"${p === sel ? ' selected' : ''}>${p}%</option>`).join('');
+const pctOptions = (sel) => { const list = data.percents.slice(); if (sel != null && !list.includes(sel)) list.unshift(sel); return list.map((p) => `<option value="${p}"${p === sel ? ' selected' : ''}>${p}%</option>`).join(''); };   // 10% ... 100%, change any time
 function showModal(title, html) { $('srModalTitle').innerHTML = title; $('srModalBody').innerHTML = html; $('srModal').classList.remove('hidden'); }
 $('srModalClose').onclick = () => $('srModal').classList.add('hidden');
 

@@ -201,6 +201,11 @@ setTimeout(function () {
 }, 8000);
 </script>
 <script type="module">
+// refer link (login.php?ref=CODE): remember the code until the new account is created
+try { const r = new URLSearchParams(location.search).get('ref'); if (r) localStorage.setItem('srtx_ref', r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)); } catch (e) {}
+const refCode = () => { try { return localStorage.getItem('srtx_ref') || ''; } catch (e) { return ''; } };
+const refDone = () => { try { localStorage.removeItem('srtx_ref'); } catch (e) {} };
+
 import {
     auth, checkAuthOnce, backendFetch, toast, setButtonLoading, enableTilt,
     // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -236,7 +241,7 @@ let bootError = null;
 
 async function afterAuth(profileFields) {
     markLogin();                                       // starts the 2-hour login session
-    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify(profileFields || {}) }); } catch (e) { console.error(e); }
+    try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ ...(profileFields || {}), refCode: refCode() }) }); refDone(); } catch (e) { console.error(e); }
     try { sessionStorage.setItem('srtx_session_inited', '1'); } catch (e) {}
     window.location.href = '/dashboard.php';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -353,7 +358,7 @@ async function finishGoogle(user, isNew) {
     finishing = true;
     busy.show('Signing you in…', 'Almost done, loading your account.');
     if (isNew) {
-        try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({}) }); } catch (e) { console.error(e); }
+        try { await backendFetch('/api/user/init', { method: 'POST', body: JSON.stringify({ refCode: refCode() }) }); refDone(); } catch (e) { console.error(e); }
         window.location.href = '/profile.php?complete=1';
         return;
     }

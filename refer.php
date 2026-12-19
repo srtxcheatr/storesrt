@@ -25,7 +25,7 @@ require __DIR__ . '/includes/nav.php';
         <div class="prompt-header"><i class="fas fa-user-plus"></i> REFER &amp; EARN</div>
 
         <div class="panel" id="rfLocked" style="display:none">
-            <div style="font-size:13px;line-height:1.7">Refer codes are for <b>Reseller</b> and <b>Pro Reseller</b> accounts.<span id="rfByLine"></span></div>
+            <div style="font-size:13px;line-height:1.7">Refer &amp; Earn is for <b>User</b>, <b>Reseller</b> and <b>Pro Reseller</b> accounts.<span id="rfByLine"></span></div>
         </div>
 
         <div id="rfMain" style="display:none">
@@ -42,7 +42,8 @@ require __DIR__ . '/includes/nav.php';
 
             <div class="rf-stats">
                 <div class="rf-stat"><b id="rfCount">0</b><span>Referred users</span></div>
-                <div class="rf-stat"><b id="rfEarn">💎 0</b><span>Cashback earned</span></div>
+                <div class="rf-stat"><b id="rfEarn">0</b><span>Earned (1%)</span></div>
+                <div class="rf-stat" style="grid-column:1/-1"><b id="rfBal">0</b><span>Your balance (funds + earned) — you can transfer it to your referred users</span></div>
             </div>
 
             <div class="section-divider"><i class="fas fa-users"></i> Your referred users</div>
@@ -53,10 +54,11 @@ require __DIR__ . '/includes/nav.php';
 
 <div id="rfModal" class="modal-overlay hidden">
   <div class="panel" style="max-width:400px;width:100%">
-    <div class="prompt-header"><i class="fas fa-paper-plane"></i> TRANSFER DIAMONDS</div>
-    <div class="dim" style="font-size:12px;margin-bottom:12px">To <strong id="rfToName" style="color:var(--neon-amber)"></strong> · your balance 💎 <span id="rfMyBal">—</span></div>
-    <div class="field"><label><i class="fas fa-gem"></i> Amount (💎)</label>
-      <input type="number" id="rfAmt" min="1" step="1" inputmode="numeric" placeholder="e.g. 100"></div>
+    <div class="prompt-header"><i class="fas fa-paper-plane"></i> TRANSFER BALANCE</div>
+    <div class="dim" style="font-size:12px;margin-bottom:12px">To <strong id="rfToName" style="color:var(--neon-amber)"></strong> · your balance <span id="rfMyBal">—</span></div>
+    <div class="field"><label><i class="fas fa-coins"></i> Amount (NRP)</label>
+      <input type="number" id="rfAmt" min="1" step="0.01" inputmode="decimal" placeholder="e.g. 100">
+      <div class="dim" id="rfAmtHint" style="font-size:11px;margin-top:4px"></div></div>
     <button class="btn btn-solid" id="rfSend" style="width:100%;margin-bottom:8px"><i class="fas fa-paper-plane"></i> Send</button>
     <button class="btn btn-ghost" id="rfCancel" style="width:100%">Cancel</button>
   </div>
@@ -79,24 +81,30 @@ function render() {
     }
     $('rfLocked').style.display = 'none'; $('rfMain').style.display = 'block';
     $('rfCode').textContent = data.code; $('rfLink').textContent = link();
-    $('rfRules').innerHTML = `When someone signs up with your link and buys anything, you get <b>${data.percent}% cashback</b> in diamonds (💎 100 purchase = 💎 ${data.percent}). ` +
-        `You can also transfer diamonds to them. If a referred user becomes Reseller or Pro, they leave your list and cashback stops.`;
+    const M = window.srtxMoney, money = (n) => (M ? M.usd(n) : n);
+    $('rfRules').innerHTML = `Everyone who signs up with your link pays <b>their own price + ${data.percent}%</b> on every product, and that <b>${data.percent}% is paid to you</b>. ` +
+        `<br>• User referred: price 20 + ${data.percent}% = <b>20.20</b> (you earn 0.20)` +
+        `<br>• Reseller referred: price 10 + ${data.percent}% = <b>10.10</b> (you earn 0.10)` +
+        `<br>• Pro referred: price 5 + ${data.percent}% = <b>5.05</b> (you earn 0.05)` +
+        `<br>Your earned ${data.percent}% goes to your balance, and you can transfer your balance (funds + earned) to the people you referred.`;
     $('rfCount').textContent = data.referrals.length;
-    $('rfEarn').textContent = '💎 ' + Number(data.earnings || 0).toLocaleString('en-US');
+    $('rfEarn').textContent = money(data.earnings || 0);
+    $('rfBal').textContent = money(myBal);
+    const roleName = { user: 'User', reseller: 'Reseller', pro_reseller: 'Pro' };
     $('rfList').innerHTML = data.referrals.length ? data.referrals.map((r) => `
         <div class="rf-row">
-            <div class="who"><b>${esc(r.name || 'New user')}</b><small>${esc(r.email)} · ${r.keys} keys · spent 💎 ${r.spent} · cashback 💎 ${r.cashback}</small></div>
+            <div class="who"><b>${esc(r.name || 'New user')} <span class="dim" style="font-size:10px">· ${esc(roleName[r.role] || 'User')}</span></b><small>${esc(r.email)} · ${r.keys} keys · spent ${money(r.spent)} · you earned ${money(r.fee)}</small></div>
             <button type="button" class="btn btn-solid" data-uid="${esc(r.uid)}" data-name="${esc(r.name || r.email || 'user')}"><i class="fas fa-paper-plane"></i> Send</button>
         </div>`).join('') : '<div class="dim" style="font-size:13px;text-align:center;padding:18px">Nobody yet. Share your link to get started.</div>';
     $('rfList').querySelectorAll('[data-uid]').forEach((b) => b.addEventListener('click', () => {
-        target = b.dataset.uid; $('rfToName').textContent = b.dataset.name; $('rfAmt').value = ''; $('rfMyBal').textContent = myBal;
+        target = b.dataset.uid; $('rfToName').textContent = b.dataset.name; $('rfAmt').value = ''; $('rfMyBal').textContent = (window.srtxMoney ? srtxMoney.usd(myBal) : myBal) + ' (' + myBal + ' NRP)'; $('rfAmtHint').textContent = '';
         $('rfModal').classList.remove('hidden'); setTimeout(() => $('rfAmt').focus(), 50);
     }));
 }
 
 async function load() {
     data = await backendFetch('/api/referral/me');
-    try { myBal = Number((await getData('profile'))?.balance || 0); } catch (_) {}
+    myBal = Number(data.balance || 0);
     render();
 }
 
@@ -110,14 +118,16 @@ $('rfShare').addEventListener('click', async () => {
     else { try { await navigator.clipboard.writeText(`${text}\n${link()}`); toast('Link copied ✅', 'success'); } catch (_) {} }
 });
 $('rfCancel').addEventListener('click', () => $('rfModal').classList.add('hidden'));
+$('rfAmt').addEventListener('input', () => { const v = parseFloat($('rfAmt').value); $('rfAmtHint').textContent = v > 0 && window.srtxMoney ? '≈ ' + srtxMoney.usd(v) : ''; });
 $('rfSend').addEventListener('click', async () => {
-    const amount = parseInt($('rfAmt').value, 10);
-    if (!amount || amount < 1) return toast('Enter a whole amount', 'error');
+    const amount = Math.round(parseFloat($('rfAmt').value) * 100) / 100;
+    if (!(amount >= 1)) return toast('Enter an amount of at least 1', 'error');
+    if (amount > myBal) return toast('Not enough balance', 'error');
     const btn = $('rfSend'); btn.disabled = true;
     try {
         const r = await backendFetch('/api/referral/transfer', { method: 'POST', body: JSON.stringify({ toUid: target, amount }) });
         myBal = r.balance; $('rfModal').classList.add('hidden');
-        toast(`Sent 💎 ${amount} to ${r.toName || 'user'} ✅`, 'success');
+        toast(`Sent ${amount} NRP to ${r.toName || 'user'} ✅`, 'success');
         try { cacheInvalidate('profile'); await getData('profile', { force: true }); } catch (_) {}
         await load();
     } catch (e) { toast(e.message || 'Transfer failed', 'error'); }
