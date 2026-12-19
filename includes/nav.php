@@ -94,6 +94,7 @@ $isGuestPage = $currentPage === 'home';
     <a href="/apicontact.php" class="drawer-item hidden <?= $currentPage === 'apicontact' ? 'active' : '' ?>" id="resellerApiLink"><i class="fas fa-plug"></i> Reseller API</a>
     <a href="/subreseller.php" class="drawer-item hidden <?= $currentPage === 'subreseller' ? 'active' : '' ?>" id="subResellerLink"><i class="fas fa-sitemap"></i> Sub Reseller</a>
     <a href="/proid.php" class="drawer-item hidden <?= $currentPage === 'proid' ? 'active' : '' ?>" id="proIdLink"><i class="fas fa-crown"></i> Buy PRO ID</a>
+    <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
     <a href="/pikey.php" class="drawer-item <?= $currentPage === 'pikey' ? 'active' : '' ?>"><i class="fas fa-key"></i> PI Key</a>
 
     <div class="drawer-section-label">Account</div>
@@ -163,12 +164,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const apiLink = document.getElementById('resellerApiLink');
     const subLink = document.getElementById('subResellerLink');
     const proIdLink = document.getElementById('proIdLink');
+    const referLink = document.getElementById('referLink');
     window.addEventListener('srtx:balance', (e) => {
         const role = e.detail && e.detail.role;
         const isReseller = role === 'reseller' || role === 'pro_reseller';
         if (communityBtn) communityBtn.classList.toggle('hidden', !isReseller);
         if (apiLink) apiLink.classList.toggle('hidden', !isReseller);
         if (subLink) subLink.classList.toggle('hidden', role !== 'pro_reseller');                                   // Sub Reseller: PRO only
+        if (referLink) referLink.classList.toggle('hidden', !(role === 'user' || role === 'reseller' || role === 'pro_reseller'));   // Refer & Earn: user / reseller / pro
         if (proIdLink) proIdLink.classList.toggle('hidden', !((role === 'user' || role === 'reseller') && !(e.detail && e.detail.managed)));   // buy a PRO ID: user / reseller
     });
 });
