@@ -95,6 +95,7 @@ $isGuestPage = $currentPage === 'home';
     <a href="/subreseller.php" class="drawer-item hidden <?= $currentPage === 'subreseller' ? 'active' : '' ?>" id="subResellerLink"><i class="fas fa-sitemap"></i> Sub Reseller</a>
     <a href="/proid.php" class="drawer-item hidden <?= $currentPage === 'proid' ? 'active' : '' ?>" id="proIdLink"><i class="fas fa-crown"></i> Buy PRO ID</a>
     <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
+    <a href="/keyreset.php" class="drawer-item <?= $currentPage === 'keyreset' ? 'active' : '' ?>" id="keyResetLink"><i class="fas fa-rotate"></i> Key Reset</a>
     <a href="/pikey.php" class="drawer-item <?= $currentPage === 'pikey' ? 'active' : '' ?>"><i class="fas fa-key"></i> PI Key</a>
 
     <div class="drawer-section-label">Account</div>
