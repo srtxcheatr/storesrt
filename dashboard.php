@@ -62,6 +62,20 @@ require __DIR__ . '/includes/nav.php';
             <div class="dim" id="resellerHint" style="font-size:11px;margin-top:8px;text-align:center">Make ONE deposit of Rs 2000 or more. Small top-ups (100, 200 ...) are not added together.</div>
         </div>
 
+        <div class="panel hidden" id="tgStoreCard" style="margin-bottom:14px">
+            <div class="prompt-header"><i class="fab fa-telegram" style="color:#29a9eb"></i> BUY FROM TELEGRAM BOT</div>
+            <div class="dim" id="tgStoreText" style="font-size:12px;line-height:1.7;margin-bottom:10px"></div>
+            <div id="tgStoreCode" class="hidden" style="text-align:center;padding:12px;margin-bottom:10px;border-radius:12px;border:1px dashed var(--neon-purple)">
+                <div class="dim" style="font-size:11px;letter-spacing:.8px;font-weight:800">VERIFICATION CODE</div>
+                <div id="tgStoreCodeVal" style="font-family:var(--font-mono);font-size:28px;font-weight:900;letter-spacing:6px;color:var(--neon-amber)"></div>
+                <div class="dim" style="font-size:11px">Send this code to the bot. Never share it with anyone else.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-solid" id="tgStoreOpen" style="flex:1;min-width:160px"><i class="fab fa-telegram"></i> <span id="tgStoreOpenText">Connect with Telegram</span></button>
+                <button type="button" class="btn btn-ghost hidden" id="tgStoreUnlink" style="flex:0 0 auto"><i class="fas fa-plug-circle-xmark"></i> Disconnect</button>
+            </div>
+        </div>
+
         <a class="panel hidden" id="roleLinkCard" href="#" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-bottom:14px">
             <i class="fas fa-crown" style="font-size:22px;color:var(--neon-amber)"></i>
             <span style="flex:1;font-size:13px;line-height:1.5"><b id="rlTitle"></b><br><span class="dim" id="rlSub"></span></span>
@@ -220,7 +234,51 @@ requireAuth(async () => {
     enableTilt();
     loadAnnouncement();
     checkPolicyAck();
+    loadTgStore();
 });
+
+
+// ───────── Buy from Telegram bot: connect this account to the store bot ─────────
+let tgPoll = null, tgPollUntil = 0;
+async function loadTgStore() {
+    const card = document.getElementById('tgStoreCard');
+    try {
+        const d = await backendFetch('/api/store-bot/me');
+        if (!d.enabled) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        const open = document.getElementById('tgStoreOpen'), unlink = document.getElementById('tgStoreUnlink'), codeBox = document.getElementById('tgStoreCode');
+        const text = document.getElementById('tgStoreText'), btnText = document.getElementById('tgStoreOpenText');
+        codeBox.classList.toggle('hidden', !d.pending);
+        if (d.pending) document.getElementById('tgStoreCodeVal').textContent = d.pending.code;
+        if (d.linked) {
+            text.innerHTML = `✅ Connected${d.tgUsername ? ' as <b>@' + esc(d.tgUsername) + '</b>' : ''}. Open the bot to buy keys, check your balance and add balance — just write <b>buy</b>, <b>balance</b> or <b>add money</b>.`;
+            btnText.textContent = 'Open Telegram bot'; unlink.classList.remove('hidden');
+            open.onclick = () => window.open('https://t.me/' + d.username, '_blank');
+            stopTgPoll();
+        } else {
+            text.innerHTML = d.pending
+                ? 'The bot asked for your verification code. Send the code below to the bot to finish connecting.'
+                : 'Buy keys, check balance and add balance from Telegram. Tap the button: the bot opens and your account connects <b>automatically</b>. (Or open the bot yourself and send your UID.)';
+            btnText.textContent = 'Connect with Telegram'; unlink.classList.add('hidden');
+            open.onclick = async () => {
+                const tab = window.open('', '_blank'); open.disabled = true;
+                try {
+                    const r = await backendFetch('/api/store-bot/link', { method: 'POST' });
+                    if (tab) tab.location.href = r.url; else window.location.href = r.url;
+                    startTgPoll();
+                } catch (e) { if (tab) tab.close(); toast(e.message || 'Could not open Telegram.', 'error'); }
+                finally { open.disabled = false; }
+            };
+            if (d.pending) startTgPoll();
+        }
+        unlink.onclick = async () => {
+            if (!confirm('Disconnect Telegram from this account?')) return;
+            try { await backendFetch('/api/store-bot/unlink', { method: 'POST' }); toast('Telegram disconnected', 'success'); loadTgStore(); } catch (e) { toast(e.message || 'Failed', 'error'); }
+        };
+    } catch (e) { card.classList.add('hidden'); }
+}
+function startTgPoll() { tgPollUntil = Date.now() + 10 * 60_000; if (!tgPoll) tgPoll = setInterval(() => { if (Date.now() > tgPollUntil) return stopTgPoll(); loadTgStore(); }, 6000); }
+function stopTgPoll() { if (tgPoll) { clearInterval(tgPoll); tgPoll = null; } }
 
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 async function checkPolicyAck() {
