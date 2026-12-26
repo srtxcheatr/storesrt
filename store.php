@@ -1060,7 +1060,7 @@ function renderCatalog() {
                             <i class="fas fa-lock"></i> Download Disabled
                         </button>
                     ` : `
-                        <a href="${esc(downloadLink)}" target="_blank" rel="noopener" class="btn-download" onclick="event.stopPropagation()">
+                        <a href="/download.php?p=${encodeURIComponent(items[0]?.row || items[0]?.name || '')}" class="btn-download" onclick="event.stopPropagation()">
                             <i class="fas fa-download"></i> Download
                         </a>
                     `}
