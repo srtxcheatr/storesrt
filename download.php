@@ -12,6 +12,7 @@ require __DIR__ . '/includes/nav.php';
 .dl-ver{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:999px;border:1px solid var(--neon-purple);color:var(--neon-amber);margin-bottom:8px}
 .dl-card h3{font-size:16px;margin:0 0 6px;word-break:break-word}
 .dl-desc{font-size:13px;line-height:1.7;color:var(--text-secondary);margin:0 0 12px;white-space:pre-line;word-break:break-word}
+.dl-desc a{color:#3b9dff!important;text-decoration:underline!important}
 .dl-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none;text-align:center}
 .dl-video{position:relative;width:100%;padding-top:56.25%;margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--glass-border);background:#000}
 .dl-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -38,6 +39,17 @@ function button(href, label, icon) {
     const a = mk('a', 'btn btn-solid dl-btn'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const i = mk('i', 'fas ' + icon); a.append(i, document.createTextNode(' ' + label)); return a;
 }
+function linked(text) {                             // links become blue, underlined, clickable (no innerHTML)
+    const p = mk('p', 'dl-desc');
+    String(text).split(/((?:https?:\/\/|www\.)[^\s<>"'()\[\]]+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|in|np|io|app|me|ct\.ws)\b(?:\/[^\s<>"'()\[\]]*)?)/gi).forEach((part, i) => {
+        if (!(i % 2)) { p.append(part); return; }
+        const url = part.replace(/[.,!?;:]+$/, '');
+        const a = mk('a', '', url); a.href = /^https?:/i.test(url) ? url : 'https://' + url;
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        p.append(a, part.slice(url.length));
+    });
+    return p;
+}
 function video(v) {                                  // our own iframe, built from the Vimeo id (and privacy hash) only
     const box = mk('div', 'dl-video'); const f = document.createElement('iframe');
     f.src = 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?dnt=1' + (v.h ? '&h=' + encodeURIComponent(v.h) : '');
@@ -63,7 +75,7 @@ async function load() {
             const c = mk('div', 'panel dl-card');
             c.append(mk('div', 'dl-ver', 'V' + (i + 1)));
             if (v.title) c.append(mk('h3', '', v.title));
-            if (v.description) c.append(mk('p', 'dl-desc', v.description));
+            if (v.description) c.append(linked(v.description));
             if (v.url && okUrl(v.url)) c.append(button(v.url, 'DOWNLOAD', 'fa-download'));
             if (v.video && v.video.id) c.append(video(v.video));
             cards.push(c);
