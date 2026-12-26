@@ -168,11 +168,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const referLink = document.getElementById('referLink');
     window.addEventListener('srtx:balance', (e) => {
         const role = e.detail && e.detail.role;
-        const isReseller = role === 'reseller' || role === 'pro_reseller';
+        const isReseller = role === 'reseller' || ['pro_reseller','pro_admin'].includes(role);
         if (communityBtn) communityBtn.classList.toggle('hidden', !isReseller);
         if (apiLink) apiLink.classList.toggle('hidden', !isReseller);
-        if (subLink) subLink.classList.toggle('hidden', role !== 'pro_reseller');                                   // Sub Reseller: PRO only
-        if (referLink) referLink.classList.toggle('hidden', !(role === 'user' || role === 'reseller' || role === 'pro_reseller'));   // Refer & Earn: user / reseller / pro
+        if (subLink) subLink.classList.toggle('hidden', !['pro_reseller','pro_admin'].includes(role));                                   // Sub Reseller: PRO only
+        if (referLink) referLink.classList.toggle('hidden', !(role === 'user' || role === 'reseller' || ['pro_reseller','pro_admin'].includes(role)));   // Refer & Earn: user / reseller / pro
         if (proIdLink) proIdLink.classList.toggle('hidden', !((role === 'user' || role === 'reseller') && !(e.detail && e.detail.managed)));   // buy a PRO ID: user / reseller
     });
 });

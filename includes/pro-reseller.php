@@ -85,7 +85,7 @@ function renderCard(s) {
     const btn = $('proCrownBtn'); if (!btn) return;
     btn.classList.remove('hidden', 'active', 'idle');
     btn.onclick = null;
-    if (s.status === 'active' || s.role === 'pro_reseller') {
+    if (s.status === 'active' || ['pro_reseller','pro_admin'].includes(s.role)) {
         btn.classList.add('active'); btn.title = 'PRO RESELLER — Active';
         btn.onclick = showActiveInfo;
     } else {
@@ -97,7 +97,7 @@ function onProfile(p) {
     if (!p) return;
     const s = proOf(p);
     renderCard(s);
-    const key = seenKey(p), isActive = s.status === 'active' || s.role === 'pro_reseller';
+    const key = seenKey(p), isActive = s.status === 'active' || ['pro_reseller','pro_admin'].includes(s.role);
     if (isActive) {
         // show the "unlocked" popup ONCE per account (not once per stamp: a stamp that changes would loop it)
         if (shownThisPage || !recent(s.stamp, 2)) return;
