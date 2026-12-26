@@ -22,17 +22,16 @@ require __DIR__ . '/includes/nav.php';
 
         <div class="panel">
             <div class="kr-note">Reset the <b>device</b> linked to a key, so the key can be used on a new phone.
-                It works only for keys <b>you bought here</b>. <span id="krLeftWrap" style="display:none">Resets left today: <span class="kr-left" id="krLeft">—</span></span></div>
+                Choose the product, then paste the key. <span id="krLeftWrap" style="display:none">Resets left today: <span class="kr-left" id="krLeft">—</span></span></div>
 
-            <div class="field"><label><i class="fas fa-key"></i> Choose from your keys</label>
-                <select id="krPick" class="kr-sel"><option value="">Loading your keys…</option></select></div>
+            
 
-            <div class="field"><label><i class="fas fa-pen"></i> Or paste the key</label>
+                        <div class="field"><label><i class="fas fa-gamepad"></i> Product</label>
+                <select id="krProv" class="kr-sel"><option value="">Loading…</option></select>
+                <div class="dim" style="font-size:11px;margin-top:4px" id="krProvHint">Choose the product of this key.</div></div>
+<div class="field"><label><i class="fas fa-pen"></i> Paste the key</label>
                 <input type="text" id="krKey" placeholder="PASTE-YOUR-KEY-HERE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120"></div>
 
-            <div class="field"><label><i class="fas fa-gamepad"></i> Hack</label>
-                <select id="krProv" class="kr-sel"><option value="">Loading…</option></select>
-                <div class="dim" style="font-size:11px;margin-top:4px" id="krProvHint">Selected automatically from your product. Change it if it is wrong.</div></div>
 
             <div class="kr-actions">
                 <button type="button" class="btn btn-ghost" id="krCheck"><i class="fas fa-magnifying-glass"></i> Check key</button>
@@ -56,28 +55,14 @@ function showOut(kind, html) { const o = $('krOut'); o.className = 'kr-out ' + k
 async function load() {
     const d = await backendFetch('/api/key-reset/keys');
     keys = d.keys || [];
-    $('krProv').innerHTML = '<option value="">Choose the hack…</option>' + (d.providers || []).map((p) => `<option value="${p.id}">${esc(p.name)} (ID ${p.id})</option>`).join('');
-    $('krPick').innerHTML = keys.length
-        ? '<option value="">Choose a key…</option>' + keys.map((k, i) => `<option value="${i}">${esc(k.row || k.name || 'Key')} · ${esc(k.duration)} · ${esc(mask(k.key))}</option>`).join('')
-        : '<option value="">No keys bought yet — you can still paste a key below</option>';
-    $('krLeft').textContent = Math.max(0, d.cap - d.used) + ' / ' + d.cap;
+    $('krProv').innerHTML = '<option value="">Choose the product…</option>' + (d.providers || []).map((p) => `<option value="${p.id}">${esc(p.name)} (ID ${p.id})</option>`).join('');
+$('krLeft').textContent = Math.max(0, d.cap - d.used) + ' / ' + d.cap;
     $('krLeftWrap').style.display = '';
 }
-function apply(k) {
-    if (!k) return;
-    $('krKey').value = k.key;
-    if (k.suggested) $('krProv').value = String(k.suggested);
-}
-$('krPick').addEventListener('change', () => { const k = keys[Number($('krPick').value)]; if ($('krPick').value !== '') apply(k); });
-$('krKey').addEventListener('input', () => {
-    const v = $('krKey').value.trim(); const k = keys.find((x) => x.key === v);
-    if (k && k.suggested) $('krProv').value = String(k.suggested);
-});
-
 function read() {
     const key = $('krKey').value.trim(), providerId = Number($('krProv').value);
     if (key.length < 6) { toast('Enter your key', 'error'); return null; }
-    if (!providerId) { toast('Choose the hack of this key', 'error'); return null; }
+    if (!providerId) { toast('Choose the product of this key', 'error'); return null; }
     return { key, providerId };
 }
 async function run(kind) {
@@ -101,7 +86,7 @@ async function run(kind) {
 $('krCheck').addEventListener('click', () => run('check'));
 $('krReset').addEventListener('click', () => run('reset'));
 
-requireAuth(async () => { try { await load(); } catch (e) { toast(e.message || 'Could not load', 'error'); $('krPick').innerHTML = '<option value="">Could not load your keys</option>'; } });
+requireAuth(async () => { try { await load(); } catch (e) { toast(e.message || 'Could not load', 'error'); $('krProv').innerHTML = '<option value="">Could not load the list</option>'; } });
 </script>
 
 <?php require __DIR__ . '/includes/copyright.php'; ?>
