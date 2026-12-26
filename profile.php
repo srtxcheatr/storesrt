@@ -185,7 +185,7 @@ function applyProfile(d) {
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     set('profTiktokUser', d.tiktokUser);
     set('profPanelLink', d.panelLink ? d.panelLink.replace(/^https?:\/\//i, '') : '');
-    document.getElementById('panelLinkField').classList.toggle('hidden', d.role !== 'pro_reseller' && d.role !== 'reseller');
+    document.getElementById('panelLinkField').classList.toggle('hidden', !['pro_reseller','pro_admin'].includes(d.role) && d.role !== 'reseller');
     document.getElementById('profEmail').value = d.email || auth.currentUser?.email || '';
     document.getElementById('profUid').value = currentUid;
     // src by SRT X CHEATS. Copy right SRT X CHEATS
@@ -244,7 +244,7 @@ document.getElementById('saveProfile').onclick = async () => {
     const tiktokUser = document.getElementById('profTiktokUser').value.trim();
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     const payload = { name, phone, tiktokName, tiktokUser };
-    if (cached.role === 'pro_reseller' || cached.role === 'reseller') {
+    if (['pro_reseller','pro_admin'].includes(cached.role) || cached.role === 'reseller') {
         payload.panelLink = lockLeft('panelLink') ? (cached.panelLink || '') : document.getElementById('profPanelLink').value.trim();
     }
     setLoading(btn, true);

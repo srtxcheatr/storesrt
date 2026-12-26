@@ -438,13 +438,13 @@ function renderResellerProgress(profile) {
         const role = profile.role || 'user';
         const managed = !!profile.managed;
         const rl = document.getElementById('roleLinkCard');
-        if (role === 'pro_reseller') { rl.href = '/subreseller.php'; document.getElementById('rlTitle').textContent = 'SUB RESELLER'; document.getElementById('rlSub').textContent = 'Create sub resellers, set your profit %, send balance'; rl.classList.remove('hidden'); }
+        if (['pro_reseller','pro_admin'].includes(role)) { rl.href = '/subreseller.php'; document.getElementById('rlTitle').textContent = 'SUB RESELLER'; document.getElementById('rlSub').textContent = 'Create sub resellers, set your profit %, send balance'; rl.classList.remove('hidden'); }
         else if ((role === 'user' || role === 'reseller') && !managed) { rl.href = '/proid.php'; document.getElementById('rlTitle').textContent = 'Get a PRO RESELLER ID'; document.getElementById('rlSub').textContent = '💎 800 — user name + password login, lowest prices'; rl.classList.remove('hidden'); }
         else rl.classList.add('hidden');
 
         const card = document.getElementById('resellerCard');
         const keysItem = document.getElementById('rcKeysItem');
-        if (managed || role === 'pro_reseller' || role === 'sub_reseller') { card.classList.add('hidden'); return; }
+        if (managed || ['pro_reseller','pro_admin'].includes(role) || role === 'sub_reseller') { card.classList.add('hidden'); return; }
         if (role === 'user') {
             // RESELLER MODE: unlock with ONE deposit of Rs 2000+
             document.getElementById('rcTitle').textContent = 'UNLOCK RESELLER MODE';

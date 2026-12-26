@@ -104,7 +104,7 @@ function render(d) {
     // src by SRT X CHEATS. Copy right SRT X CHEATS
     document.getElementById('opEmail').textContent = d.email || '—';
     document.getElementById('opPhone').textContent = d.phone || '—';
-    document.getElementById('opRole').textContent = d.role === 'pro_reseller' ? 'Pro Reseller' : d.role === 'reseller' ? 'Reseller' : 'User';
+    document.getElementById('opRole').textContent = ['pro_reseller','pro_admin'].includes(d.role) ? 'Pro Reseller' : d.role === 'reseller' ? 'Reseller' : 'User';
 
     const nameRow = document.getElementById('opTiktokNameRow');
     // src by SRT X CHEATS. Copy right SRT X CHEATS
