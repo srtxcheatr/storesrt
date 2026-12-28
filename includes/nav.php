@@ -96,9 +96,7 @@ $isGuestPage = $currentPage === 'home';
     <a href="/proid.php" class="drawer-item hidden <?= $currentPage === 'proid' ? 'active' : '' ?>" id="proIdLink"><i class="fas fa-crown"></i> Buy PRO ID</a>
     <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
     <a href="/keyreset.php" class="drawer-item <?= $currentPage === 'keyreset' ? 'active' : '' ?>" id="keyResetLink"><i class="fas fa-rotate"></i> Key Reset</a>
-    <a href="/pikey.php" class="drawer-item <?= $currentPage === 'pikey' ? 'active' : '' ?>"><i class="fas fa-key"></i> PI Key</a>
-        <a href="#" class="drawer-item" onclick="window.srtxInstall && srtxInstall(); return false;"><i class="fas fa-download"></i> Download App</a>
-        <script src="/assets/js/install.js?v=2" defer></script>
+        <script src="/assets/js/install.js?v=4" defer></script>
 
     <div class="drawer-section-label">Account</div>
     <a href="/profile.php" class="drawer-item <?= $currentPage === 'profile' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i> Profile</a>
