@@ -49,6 +49,9 @@ $seoTitle  = $pageTitle ?? $siteName;
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="/assets/js/install.js?v=1" defer></script>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_NP">
@@ -124,7 +127,7 @@ $seoTitle  = $pageTitle ?? $siteName;
         } catch (e) {  }
     })();
 </script>
-<script src="/assets/js/money.js?v=20261217-1"></script>
+<script src="/assets/js/money.js?v=20261228-1"></script>
 <script src="/assets/js/toast.js?v=20261014-2"></script>
 <script src="/assets/js/ban.js?v=20261215-1"></script>
 <script src="/assets/js/busy.js?v=20261025-3"></script>
