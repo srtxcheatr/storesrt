@@ -31,3 +31,6 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(clients.openWindow(e.notification.data?.url || '/dashboard.php#notifications'));
 });
+
+// required by some browsers before they offer a real install
+self.addEventListener('fetch', () => {});
