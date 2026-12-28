@@ -479,7 +479,7 @@ function renderLeaderboard(rows) {
         <div class="leaderboard-row${bannerClass(c.banner)}">${bannerInner(c.banner)}
             <div class="lb-rank">${MEDALS[i] || (i + 1)}</div>
             <div class="lb-av"><div class="lb-avatar">${r.avatarUrl ? `<img src="${esc(r.avatarUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : esc((r.name || '?').trim().charAt(0).toUpperCase() || '?')}</div>${avBadgeHtml(c.badge, 17)}</div>
-            <div class="lb-name-wrap"><span class="lb-name">${esc(r.name)}</span>${crown}</div>
+            <div class="lb-name-wrap"><span class="lb-name">${esc(r.name)}</span>${crown}${r.proAdmin ? '<span style="margin-left:6px;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:700;color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777);white-space:nowrap">📛 PRO ADMIN</span>' : ''}</div>
             <div class="lb-stats">
                 <span class="lb-keys"><i class="fas fa-key"></i> ${r.totalKeysBought}</span>
                 <span class="lb-spent gold-text">${srtxMoney.usd(r.totalSpent)}</span>
