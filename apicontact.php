@@ -5,12 +5,25 @@ require __DIR__ . '/includes/head.php';
 require __DIR__ . '/includes/nav.php';
 ?>
 <style>
-.ap{max-width:900px;margin:0 auto;padding:12px}.ap .box{border:1px solid var(--glass-border);background:var(--glass-panel);border-radius:14px;padding:14px;margin-bottom:14px}
-.ap h3{font-size:13px;letter-spacing:1.5px;margin:0 0 10px;color:#22d3ee}.ap pre{background:#05060c;color:#e5e7eb;border-radius:10px;padding:12px;overflow:auto;font-size:11.5px;line-height:1.6}
-.ap .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ap .key{flex:1;border:1px dashed #22d3ee;border-radius:10px;padding:10px;font-family:monospace;overflow:auto;white-space:nowrap}
-.ap button{border:1px solid #22d3ee;background:transparent;color:inherit;border-radius:9px;padding:9px 12px;cursor:pointer}.ap button.on{background:rgba(34,211,238,.18)}
-.ap .tabs,.ap .stats{display:grid;gap:8px;margin-bottom:14px}.ap .tabs{grid-template-columns:repeat(3,1fr)}.ap .stats{grid-template-columns:repeat(3,1fr);text-align:center}.ap .stats b{display:block;font-size:22px}
-.ap table{width:100%;font-size:12px;border-collapse:collapse}.ap td,.ap th{padding:8px 4px;border-bottom:1px solid var(--glass-border);text-align:left}
+.ap{max-width:900px;margin:0 auto;padding:12px 12px 90px}
+.ap .box{border:1px solid var(--glass-border);background:var(--glass-panel);border-radius:16px;padding:16px;margin-bottom:14px}
+.ap h3{font-size:12px;letter-spacing:1.5px;margin:0 0 12px;color:#22d3ee}
+.ap pre{background:#05060c;color:#d1d5db;border:1px solid #1f2540;border-radius:12px;padding:14px;margin:10px 0 0;overflow:auto;max-height:340px;font:11px/1.7 ui-monospace,monospace}
+.ap .row{display:flex;gap:8px;align-items:center;margin:6px 0 12px}
+.ap .key{flex:1;min-width:0;background:#05060c;color:#e5e7eb;border:1px solid #1f2540;border-radius:10px;padding:11px;font:12px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap button{border:1px solid rgba(34,211,238,.45);background:rgba(34,211,238,.08);color:inherit;border-radius:10px;padding:9px 14px;font-weight:600;font-size:12px;cursor:pointer}
+.ap .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--glass-border);border-radius:14px;margin-bottom:14px}
+.ap .tabs button{border:0;background:transparent;padding:11px 4px}
+.ap .tabs button.on{background:#22d3ee;color:#06121a}
+.ap .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:11px}
+.ap .stats b{display:block;font-size:22px;margin-top:4px}
+.ap table{width:100%;font-size:12px;border-collapse:collapse}.ap td,.ap th{padding:9px 4px;border-bottom:1px solid var(--glass-border);text-align:left}
+.ap input{width:100%;box-sizing:border-box;background:#05060c;color:#e5e7eb;border:1px solid #1f2540;border-radius:10px;padding:11px;margin-bottom:10px}
+.ap .prod{border:1px solid var(--glass-border);border-radius:12px;padding:12px;margin-bottom:8px}
+.ap .prod .name{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.ap .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ap .chips button{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:7px 10px}
+.ap .chips small{opacity:.65;font-weight:500}
 </style>
 <main class="ap">
 <div class="tabs"><button data-t="keys" class="on">Keys API</button><button data-t="reset">Reset API</button><button data-t="ip">API IP</button></div>
@@ -24,7 +37,7 @@ require __DIR__ . '/includes/nav.php';
   <p>1. Use the exact PID from the table. 2. Send the exact duration name. 3. Quantity 1–100; read the <code>keys</code> array.</p></div>
  <div class="box"><h3>CATALOGUE API &amp; BALANCE</h3><pre id="c2"></pre></div>
  <div class="box"><h3>PRODUCT AUTO SCAN API</h3><pre id="c3"></pre></div>
- <div class="box"><h3>PRODUCT REFERENCE TABLE</h3><table id="pt"></table></div>
+ <div class="box"><h3>PRODUCT REFERENCE TABLE</h3><input id="ps" placeholder="Search product or PID"><div id="pt">Loading…</div></div>
 </section>
 <section id="reset" hidden>
  <div class="stats"><div class="box">Daily limit<b id="lim">-</b></div><div class="box">Used today<b id="used">-</b></div><div class="box">Left today<b id="left">-</b></div></div>
@@ -86,7 +99,14 @@ requireAuth(async () => {
   $('ep').textContent = EP; code();
   try {
     const o = await backendFetch('/api/reseller-portal/overview');
-    $('pt').innerHTML = '<tr><th>PID</th><th>Product</th><th>Duration</th><th>NRP</th></tr>' + (o.products || []).map((p) => `<tr><td>${esc(String(p.pid ?? p.product_id ?? ''))}</td><td>${esc(p.row || p.name || p.product_name || '')}</td><td>${esc(p.label || p.duration || '')}</td><td>${esc(String(p.price ?? ''))}</td></tr>`).join('');
+    const map = new Map();
+    for (const p of o.products || []) {
+      const id = String(p.pid ?? p.product_id ?? '');
+      if (!map.has(id)) map.set(id, { id, name: p.row || p.name || p.product_name || '', list: [] });
+      map.get(id).list.push({ d: String(p.label || p.duration || ''), price: p.price });
+    }
+    $('pt').innerHTML = [...map.values()].map((g) => `<div class="prod"><div class="name"><span>${esc(g.name)}</span><button data-val="${esc(g.id)}">PID ${esc(g.id)}</button></div><div class="chips">${g.list.map((x) => `<button data-val="${esc(x.d)}">${esc(x.d)}<small>NRP ${esc(String(x.price ?? '-'))}</small></button>`).join('')}</div></div>`).join('') || 'No products.';
+    $('ps').oninput = () => { const q = $('ps').value.toLowerCase(); [...$('pt').children].forEach((c) => { c.hidden = !c.querySelector('.name').textContent.toLowerCase().includes(q); }); };
     if (!o.credentials) $('show').textContent = 'No key yet: press Re-generate';
   } catch (err) { toast(err.message || 'Could not load', 'error'); }
 });
