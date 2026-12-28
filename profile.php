@@ -42,13 +42,6 @@ require __DIR__ . '/includes/nav.php';
             </div>
         </div>
 
-        <div class="section-divider"><i class="fas fa-coins"></i> Display Currency</div>
-        <div class="panel tilt" id="currencyPanel">
-            <div class="field-hint" style="margin-bottom:10px">Choose how balance and prices are shown on the whole site. USDT, BD Taka and INR use live rates.</div>
-            <div id="curOptions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
-            <div class="field-hint" id="curPreview" style="line-height:1.7"></div>
-        </div>
-
         <div class="section-divider"><i class="fas fa-shield-halved"></i> Security</div>
         <div class="panel tilt">
             <div class="field"><label>Current Password</label><input type="password" id="curPass" autocomplete="current-password"></div>

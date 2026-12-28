@@ -63,9 +63,37 @@ require __DIR__ . '/includes/nav.php';
                             Device-bound products also need <code>android_id</code>.
                         </p>
                         <p class="api-guide-text">
-                            Other actions: <code>action=balance</code> (your balance) and <code>action=products</code> (live product list).
+                            Other actions: <code>balance</code>, <code>products</code>, <code>price_list</code>, <code>reset_key</code>, <code>check_key</code>, <code>reset_providers</code>, <code>reset_status</code>. Examples are below.
                         </p>
                     </div>
+                </div>
+
+                <div class="panel">
+                    <div class="prompt-header"><i class="fas fa-book"></i> PRODUCTS · PRICES · BALANCE · KEY RESET</div>
+                    <p class="field-hint">Replace YOUR_API_KEY and YOUR_MASTER_KEY. Change only <code>$data</code> for each action. Reseller keys get User and Reseller prices; Pro keys also get the Pro price. Resets per day: 40 Reseller, 50 Pro.</p>
+                    <pre style="overflow:auto;font-size:12px;line-height:1.6">&lt;?php
+function api($data) {
+    $ch = curl_init('<span id="moreEndpoint">YOUR_ENDPOINT</span>');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER =&gt; true,
+        CURLOPT_POSTFIELDS     =&gt; http_build_query($data + ['api_key' =&gt; 'YOUR_API_KEY']),
+        CURLOPT_HTTPHEADER     =&gt; ['x-master-key: YOUR_MASTER_KEY'],
+        CURLOPT_TIMEOUT        =&gt; 40,
+    ]);
+    $res = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    return $res;
+}
+
+api(['action' =&gt; 'balance']);      // status, balance, account_type
+api(['action' =&gt; 'products']);     // product_id, name, durations, your price
+api(['action' =&gt; 'price_list']);   // price_user, price_reseller (+ price_pro for Pro)
+
+// Key reset
+api(['action' =&gt; 'reset_providers']);   // hack IDs and names
+api(['action' =&gt; 'reset_status']);      // daily_limit, used_today, left_today
+api(['action' =&gt; 'check_key', 'provider_id' =&gt; 3, 'key' =&gt; 'CUSTOMER_KEY']);
+api(['action' =&gt; 'reset_key', 'provider_id' =&gt; 3, 'key' =&gt; 'CUSTOMER_KEY']);</pre>
                 </div>
 
                 <div class="panel">
@@ -299,6 +327,7 @@ function filterGroups(groups, q) {
 const PHP_OPEN = '<' + '?php';
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 
+function fillMore(u) { const el = document.getElementById('moreEndpoint'); if (el) el.textContent = u; }
 function buildCode({ apiKey, masterKey, pid, duration, endpoint }) {
     return `${PHP_OPEN}
 $data = [
@@ -448,6 +477,7 @@ function renderCode() {
         apiKey = showCode && keys ? keys.apiKey : DOTS;
         masterKey = showCode && keys ? keys.masterKey : DOTS;
     }
+    fillMore(ENDPOINT);
     $('codeBlock').textContent = buildCode({
         apiKey, masterKey, pid: first?.pid || '1', duration: first?.duration || '1 Day', endpoint: ENDPOINT,
     // src by SRT X CHEATS. Copy right SRT X CHEATS
