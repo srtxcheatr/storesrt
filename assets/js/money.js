@@ -10,26 +10,22 @@
   if (!(rate > 0)) rate = 25;
 
   var LIST = [
-    { code: 'CREDIT', label: '$ Credit', note: 'Store credit ($)' },
-    { code: 'NRP',    label: 'NRP',      note: 'Nepali rupee' },
-    { code: 'USDT',   label: 'USDT',     note: 'Tether (live)' },
-    { code: 'BDT',    label: 'BD Taka',  note: 'Bangladeshi taka (live)' },
-    { code: 'INR',    label: 'INR',      note: 'Indian rupee (live)' }
+    { code: 'NRP', label: 'NRP', note: 'Nepali rupee' }
   ];
   var fx = window.SRTX_FX || null;
   try { if (!fx) fx = JSON.parse(localStorage.getItem('srtx_fx') || 'null'); } catch (e) {}
-  var cur = 'CREDIT', pinned = null;
+  var cur = 'NRP', pinned = null;
   try { var c = localStorage.getItem('srtx_cur'); if (c && LIST.some(function (x) { return x.code === c; })) cur = c; } catch (e) {}
 
   function num(n) { n = Number(n); return isFinite(n) ? n : 0; }
   function r2(n) { return (Math.round((n + 1e-9) * 100) / 100); }
   function group(n, d) { return r2(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function active() { return pinned || cur; }
+  function active() { return 'NRP'; }
   function ready(code) { return code === 'CREDIT' || code === 'NRP' || !!(fx && fx[{ USDT: 'usdtPerNrp', BDT: 'bdtPerNrp', INR: 'inrPerNrp' }[code]] > 0); }
 
   function fmt(nrp, code) {
     var n = num(nrp);
-    code = code || active();
+    code = 'NRP';   // NRP only: no credit or exchange
     if (!ready(code)) code = 'CREDIT';            // live rate not available (yet): never show a wrong number
     switch (code) {
       case 'NRP':  return 'NRP ' + group(n, Math.abs(n % 1) > 1e-9 ? 2 : 0);
