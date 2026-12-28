@@ -79,8 +79,8 @@ require_once __DIR__ . '/../includes/nav.php';
     <div class="amt-chip-grid" id="amountPresets"></div>
 
     <div class="field" style="margin-top:14px" id="customField">
-      <label><i class="fas fa-pen"></i> Or enter a custom amount ($)</label>
-      <input type="number" id="customAmount" placeholder="e.g. 10" min="1" step="1" inputmode="numeric">
+      <label><i class="fas fa-pen"></i> Or enter a custom amount (NRP)</label>
+      <input type="number" id="customAmount" placeholder="e.g. 500" min="100" step="1" inputmode="numeric">
     </div>
 
     <div class="dim" id="payHint" style="font-size:12.5px;text-align:center;margin-top:10px;min-height:18px"></div>
@@ -191,15 +191,15 @@ import { requireAuth, getData, toast, backendFetch, cacheClear } from '/assets/j
 
 // Top-up is chosen in $ (1$ = X NRP, set by the admin). A USER pays Rs = NRP. A PRO RESELLER pays 10% extra:
 //   $4 = 100 NRP -> Rs 110,  $8 = 200 NRP -> Rs 220,  $12 = 300 NRP -> Rs 330 ...
-const USD_PRESETS = [4, 8, 12, 20, 40, 80];
-if (window.srtxMoney && srtxMoney.pin) srtxMoney.pin('CREDIT');   // top-up amounts are chosen in $ credit, so this page always shows $
+const NRP_PRESETS = [100, 300, 500, 1000, 2000, 5000];
+if (window.srtxMoney && srtxMoney.pin) srtxMoney.pin('NRP');   // top-up amounts are chosen in $ credit, so this page always shows $
 let FEE_PCT = 0;              // 10 for a pro reseller (sent by the server in the profile: depositFeePct)
 let qrDiamonds = null;        // NRP that will be credited (sent for a pro so the server can check the charge)
 let payRs = 0;                // Rs the user has to pay
 const QR_MIN_AMOUNT = 100;    // minimum Rs
 
 const quoteUsd = (usd) => {
-    const credit = Math.round(Number(usd) * srtxMoney.rate());
+    const credit = Math.round(Number(usd));   // amounts are typed in NRP
     return { credit, pay: FEE_PCT ? Math.ceil(credit * (1 + FEE_PCT / 100) - 1e-9) : credit };
 };
 const amountInput = document.getElementById('customAmount');
@@ -212,9 +212,9 @@ let profileCache = null;
 
 function renderPresets() {
     document.getElementById('customField').classList.remove('hidden');
-    chipGrid.innerHTML = USD_PRESETS.map(u => {
+    chipGrid.innerHTML = NRP_PRESETS.map(u => {
         const q = quoteUsd(u);
-        return `<button type="button" class="amt-chip" data-usd="${u}">$${u} = Rs ${q.pay}</button>`;
+        return `<button type="button" class="amt-chip" data-usd="${u}">NRP ${u}${q.pay !== u ? ` (pay ${q.pay})` : ''}</button>`;
     }).join('');
     chipGrid.querySelectorAll('.amt-chip').forEach(btn => {
         btn.addEventListener('click', () => { amountInput.value = btn.dataset.usd; syncActiveChip(); });
