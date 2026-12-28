@@ -51,7 +51,7 @@ $seoTitle  = $pageTitle ?? $siteName;
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="/assets/js/install.js?v=1" defer></script>
+<script src="/assets/js/install.js?v=2" defer></script>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_NP">
