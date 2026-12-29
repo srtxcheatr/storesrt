@@ -4,6 +4,8 @@ $currentPage = 'apicontact';
 require __DIR__ . '/includes/head.php';
 require __DIR__ . '/includes/nav.php';
 ?>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 .ap{max-width:900px;margin:0 auto;padding:12px 12px 90px}
 .ap .box{border:1px solid var(--glass-border);background:var(--glass-panel);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -24,6 +26,31 @@ require __DIR__ . '/includes/nav.php';
 .ap .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ap .chips button{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:7px 10px}
 .ap .chips small{opacity:.65;font-weight:500}
+/* dashboard fonts everywhere (stops the phone's own font showing), black code boxes, clear product boxes */
+.ap,.ap button,.ap input,.ap table,.ap h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
+.ap pre,.ap pre *,.ap .key,.ap code{font-family:'JetBrains Mono',ui-monospace,monospace!important}
+.ap .box{font-size:13px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ap pre{background:#000!important;color:#fff!important;border:1px solid #2a2a35;font-size:11.5px;line-height:1.8}
+.ap .key{background:#000;color:#fff;border-color:#2a2a35}
+.ap .box>button{margin:2px 4px 2px 0}
+.ap .prod{background:rgba(0,0,0,.35);border-color:rgba(168,85,247,.4);padding:14px}
+.ap .prod .name{justify-content:flex-start;flex-wrap:wrap;font-size:14px}
+.ap .prod .name button{background:#a855f7;border-color:#a855f7;color:#fff;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800}
+.ap .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ap .chips button{min-width:0;padding:10px 4px;font-size:13px;font-weight:700;background:#000;color:#fff;border-color:#3b3b55}
+.ap .chips small{opacity:1;color:#fbbf24;font-size:11px;font-weight:700;margin-top:3px}
+.ap,.ap button,.ap input{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.ap pre,.ap .key{background:#000!important;color:#fff!important;border:1px solid #2a2a35;font-family:'JetBrains Mono',monospace!important}
+.ap pre{font-size:11.5px;line-height:1.8;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ap p,.ap label{font-size:12.5px;line-height:1.6;opacity:.85}
+.ap h3{font-weight:800;font-size:12px}
+.ap .box{box-shadow:0 8px 24px rgba(0,0,0,.25);padding:14px}
+.ap .prod{background:rgba(0,0,0,.35)}
+.ap .prod .name{justify-content:flex-start;flex-wrap:wrap}
+.ap .prod .name button{padding:3px 9px;font-size:11px;border-radius:999px;background:#22d3ee;color:#04141a;border:0}
+.ap .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ap .chips button{min-width:0;padding:10px 4px;font-size:12px;font-weight:700;background:#000;color:#fff;border:1px solid #2a2a35}
+.ap .chips small{font-size:11px;color:#67e8f9;opacity:1}
 </style>
 <main class="ap">
 <div class="tabs"><button data-t="keys" class="on">Keys API</button><button data-t="reset">Reset API</button><button data-t="ip">API IP</button></div>
