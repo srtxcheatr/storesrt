@@ -86,7 +86,7 @@ if (actions) {   // bell is added to the header on every page that has it (no lo
   document.body.append(panel);
   actions.prepend(bell);
   // load, then re-link this phone (saves its push keys so the real title + message can be sent); retries while the server wakes up
-  const start = (tries = 6) => load().then(() => { if (location.hash === '#notifications') open(); setTimeout(permissionPrompt, 1500); })
+  const start = (tries = 1) => load().then(() => { if (location.hash === '#notifications') open(); setTimeout(permissionPrompt, 1500); })
     .catch(() => tries && setTimeout(() => start(tries - 1), 6000));
   start();
 }
