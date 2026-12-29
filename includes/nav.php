@@ -96,7 +96,7 @@ $isGuestPage = $currentPage === 'home';
     <a href="/proid.php" class="drawer-item hidden <?= $currentPage === 'proid' ? 'active' : '' ?>" id="proIdLink"><i class="fas fa-crown"></i> Buy PRO ID</a>
     <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
     <a href="/keyreset.php" class="drawer-item <?= $currentPage === 'keyreset' ? 'active' : '' ?>" id="keyResetLink"><i class="fas fa-rotate"></i> Key Reset</a>
-        <script src="/assets/js/install.js?v=5" defer></script>
+        <script src="/assets/js/install.js?v=6" defer></script>
 
     <div class="drawer-section-label">Account</div>
     <a href="/profile.php" class="drawer-item <?= $currentPage === 'profile' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i> Profile</a>
