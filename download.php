@@ -14,7 +14,9 @@ require __DIR__ . '/includes/nav.php';
 .dl-desc{font-size:13px;line-height:1.7;color:var(--text-secondary);margin:0 0 12px;white-space:pre-line;word-break:break-word}
 .dl-desc a{color:#3b9dff!important;text-decoration:underline!important}
 .dl-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none;text-align:center}
-.dl-video{position:relative;width:100%;padding-top:56.25%;margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--glass-border);background:#000}
+/* video frame: --r = width / height of the real video. Wide video = full width like the YouTube player; vertical (Shorts) = a centred 9:16-style player that never gets taller than the screen */
+.dl-video{--r:1.7778;position:relative;width:100%;aspect-ratio:var(--r);margin:14px auto 0;border-radius:14px;overflow:hidden;border:1px solid var(--glass-border);background:#000;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dl-video.vert{width:min(100%,calc(78vh * var(--r)));width:min(100%,calc(78svh * var(--r)))}
 .dl-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .dl-empty{font-size:13px;text-align:center;padding:18px;color:var(--text-secondary)}
 </style>
@@ -50,11 +52,17 @@ function linked(text) {                             // links become blue, underl
     });
     return p;
 }
+let playerApi = null;                                // Vimeo's player script, only loaded when a video's size is unknown
+const loadPlayerApi = () => playerApi || (playerApi = new Promise((ok, no) => { if (window.Vimeo) return ok(); const t = document.createElement('script'); t.src = 'https://player.vimeo.com/api/player.js'; t.onload = ok; t.onerror = no; document.head.append(t); }));
 function video(v) {                                  // our own iframe, built from the Vimeo id (and privacy hash) only
     const box = mk('div', 'dl-video'); const f = document.createElement('iframe');
-    f.src = 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?dnt=1' + (v.h ? '&h=' + encodeURIComponent(v.h) : '');
+    const fit = (w, h) => { if (!(w > 0 && h > 0)) return; box.style.setProperty('--r', (w / h).toFixed(4)); box.classList.toggle('vert', h > w); };
+    fit(v.width, v.height);
+    f.src = 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?dnt=1&playsinline=1' + (v.h ? '&h=' + encodeURIComponent(v.h) : '');
     f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.loading = 'lazy'; f.title = 'Video';
-    f.referrerPolicy = 'strict-origin-when-cross-origin'; box.append(f); return box;
+    f.referrerPolicy = 'strict-origin-when-cross-origin'; box.append(f);
+    if (!(v.width > 0 && v.height > 0)) f.addEventListener('load', () => loadPlayerApi().then(() => { const p = new window.Vimeo.Player(f); return Promise.all([p.getVideoWidth(), p.getVideoHeight()]).then(([w, h]) => fit(w, h)); }).catch(() => {}), { once: true });
+    return box;
 }
 
 async function load() {
