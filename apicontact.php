@@ -102,6 +102,7 @@ function code() {
 }
 async function reveal() { const r = await backendFetch('/api/reseller-portal/credentials/reveal'); key = r.apiKey; master = r.masterKey; }
 function paint() { $('k1').textContent = shown ? key : '••••••••••••••••'; $('k2').textContent = shown ? master : '••••••••••••••••'; code(); }
+const ok_ = (v) => !v.blocked && (v.approved === true || (v.approved === undefined && v.ok > 0));
 async function panel() {
   const p = await backendFetch('/api/reseller-portal/panel');
   $('lim').textContent = p.limit; $('used').textContent = p.used; $('left').textContent = p.left;
@@ -109,7 +110,7 @@ async function panel() {
   const rows = Object.entries(p.ips); let ok = 0, fail = 0;
   rows.forEach(([, v]) => { ok += v.ok || 0; fail += v.fail || 0; });
   $('tc').textContent = ok + fail; $('ts').textContent = ok; $('tf').textContent = fail;
-  if (rows.length) $('ips').innerHTML = rows.map(([ip, v]) => `<div class="box"><b>${esc(ip)}</b> ${v.blocked ? '— BLOCKED' : ''}<br>${(v.ok || 0) + (v.fail || 0)} calls · ${v.ok || 0} ok · ${v.fail || 0} failed<div class="row"><button data-ip="${esc(ip)}" data-b="1" class="${v.blocked ? 'on' : ''}"><i class="fas fa-ban"></i> Block</button><button data-ip="${esc(ip)}" data-b="0" class="${v.blocked ? '' : 'on'}"><i class="fas fa-check"></i> Approve</button></div></div>`).join('');
+  if (rows.length) $('ips').innerHTML = rows.map(([ip, v]) => `<div class="box"><b>${esc(ip)}</b> ${v.blocked ? '— BLOCKED' : ok_(v) ? '— APPROVED' : '— WAITING FOR APPROVAL'}<br>${(v.ok || 0) + (v.fail || 0)} calls · ${v.ok || 0} ok · ${v.fail || 0} failed<div class="row"><button data-ip="${esc(ip)}" data-b="1" class="${v.blocked ? 'on' : ''}"><i class="fas fa-ban"></i> Block</button><button data-ip="${esc(ip)}" data-b="0" class="${ok_(v) ? 'on' : ''}"><i class="fas fa-check"></i> Approve</button></div></div>`).join('');
 }
 document.querySelector('.ap').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
