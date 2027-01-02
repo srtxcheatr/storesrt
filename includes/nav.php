@@ -39,23 +39,17 @@ $isGuestPage = $currentPage === 'home';
         <?php endif; ?>
         <div class="page-title"><?= htmlspecialchars($headerTitle) ?></div>
         <div class="nav-header-actions">
-            <?php if (!$isGuestPage): ?>
-            <button type="button" class="fakepay-btn hidden" id="fakePayBtn" title="Payment warning"><i class="fas fa-triangle-exclamation"></i><b></b></button>
-            <button type="button" class="pro-crown-btn hidden" id="proCrownBtn" title="PRO RESELLER"><i class="fas fa-crown"></i></button>
-            <?php endif; ?>
-            <?php if (!$isGuestPage): ?>
-            <a href="/registershopproject.php" class="order-status-btn hidden" id="orderStatusBtn" title="Shop order status">
-                <i class="fas fa-truck-fast"></i><span class="order-status-dot" id="orderStatusDot"></span>
-            </a>
-            <?php endif; ?>
-            <a href="https://chat.whatsapp.com/Fk0OvoMJg6C5PfyMx5lPhb" target="_blank"
-               class="reseller-community-btn hidden" id="resellerCommunityBtn" title="Reseller Community">
-                <i class="fab fa-whatsapp"></i>
-            </a>
+<?php if ($isGuestPage): ?>
             <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
                 <i class="fas fa-moon moon-icon"></i>
                 <i class="fas fa-sun sun-icon"></i>
             </button>
+<?php endif; ?>
+            <?php if (!$isGuestPage): ?>
+            <button type="button" class="fakepay-btn hidden" id="fakePayBtn" title="Payment warning"><i class="fas fa-triangle-exclamation"></i><b></b></button>
+            <?php endif; ?>
+            <?php if (!$isGuestPage): ?>
+            <?php endif; ?>
         </div>
     </div>
 </header>
@@ -96,7 +90,30 @@ $isGuestPage = $currentPage === 'home';
     <a href="/proid.php" class="drawer-item hidden <?= $currentPage === 'proid' ? 'active' : '' ?>" id="proIdLink"><i class="fas fa-crown"></i> Buy PRO ID</a>
     <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
     <a href="/keyreset.php" class="drawer-item <?= $currentPage === 'keyreset' ? 'active' : '' ?>" id="keyResetLink"><i class="fas fa-rotate"></i> Key Reset</a>
-        <script src="/assets/js/install.js?v=6" defer></script>
+        <script src="/assets/js/install.js?v=7" defer></script>
+
+    <div class="drawer-section-label">More options</div>
+    <div id="moreActions">
+            <button type="button" class="pro-crown-btn hidden" id="proCrownBtn" title="PRO RESELLER"><i class="fas fa-crown"></i></button>
+            <a href="/registershopproject.php" class="order-status-btn hidden" id="orderStatusBtn" title="Shop order status">
+                <i class="fas fa-truck-fast"></i><span class="order-status-dot" id="orderStatusDot"></span>
+            </a>
+            <a href="https://chat.whatsapp.com/Fk0OvoMJg6C5PfyMx5lPhb" target="_blank"
+               class="reseller-community-btn hidden" id="resellerCommunityBtn" title="Reseller Community">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+                <i class="fas fa-moon moon-icon"></i>
+                <i class="fas fa-sun sun-icon"></i>
+            </button>
+    </div>
+    <div id="accentPick" aria-label="Theme color">
+        <?php foreach (['blue'=>'#2f7cf6','red'=>'#e5333f','yellow'=>'#e0a800','green'=>'#16a05a','purple'=>'#7c5cf0','pink'=>'#e0478f','orange'=>'#ee7118','cyan'=>'#0895b3'] as $n=>$h): ?>
+        <button type="button" data-accent="<?= $n ?>" style="background:<?= $h ?>" aria-label="<?= $n ?> theme"></button>
+        <?php endforeach; ?>
+    </div>
+    <button type="button" class="drawer-item" onclick="window.srtxInstall && window.srtxInstall()"><i class="fas fa-download"></i> Download app</button>
+    <a href="https://whatsapp.com/channel/0029VbEFvuoDZ4LjdCMpag44" target="_blank" rel="noopener" class="drawer-item"><i class="fab fa-whatsapp"></i> Join WhatsApp Group</a>
 
     <div class="drawer-section-label">Account</div>
     <a href="/profile.php" class="drawer-item <?= $currentPage === 'profile' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i> Profile</a>
@@ -234,4 +251,7 @@ load();                                          // do not depend on event timin
 window.addEventListener('srtx:balance', load);   // retry once login has finished if the first try failed
 </script>
 <?php endif; ?>
-<script type="module" src="/assets/js/notify.js?v=6"></script>
+<script type="module" src="/assets/js/notify.js?v=7"></script>
+
+<link rel="stylesheet" href="/assets/css/update.css?v=2">
+<script src="/assets/js/update.js?v=2" defer></script>

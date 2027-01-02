@@ -52,7 +52,8 @@ $seoTitle  = $pageTitle ?? $siteName;
 <link rel="manifest" href="/manifest.webmanifest">
 <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.srtxPrompt=e;});</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="/assets/js/install.js?v=6" defer></script>
+<script src="/assets/js/boot.js?v=1"></script>
+<script src="/assets/js/install.js?v=7" defer></script>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_NP">
