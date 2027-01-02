@@ -517,7 +517,7 @@ export function toast(msg,kind){
   if(!el){el=document.createElement('div');el.id='__toast';el.className='toast';document.body.appendChild(el);}
   el.textContent=msg;el.className='toast show'+(kind?' '+kind:'');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),4000);
 }
-export async function doLogout(){try{['srtx_seen_v2','srtx_consent'].forEach(k=>{});const keep={};['srtx_seen_v2','srtx_consent'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)keep[k]=v;}catch(_){}});localStorage.clear();Object.keys(keep).forEach(k=>{try{localStorage.setItem(k,keep[k]);}catch(_){}});sessionStorage.removeItem('srtx_session_inited');await signOut(auth);}catch(e){console.error(e);}finally{location.replace(LOGIN_PATH);}}
+export async function doLogout(){try{['srtx_seen_v2','srtx_consent','srtx_color'].forEach(k=>{});const keep={};['srtx_seen_v2','srtx_consent','srtx_color'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)keep[k]=v;}catch(_){}});localStorage.clear();Object.keys(keep).forEach(k=>{try{localStorage.setItem(k,keep[k]);}catch(_){}});sessionStorage.removeItem('srtx_session_inited');await signOut(auth);}catch(e){console.error(e);}finally{location.replace(LOGIN_PATH);}}
 // src by SRT X CHEATS. Copy right SRT X CHEATS
 window.doLogout=doLogout;
 export function fmtDate(iso){if(!iso)return '';try{return new Date(iso).toLocaleString();}catch{return iso;}}
