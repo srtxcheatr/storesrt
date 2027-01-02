@@ -142,7 +142,7 @@ $seoTitle  = $pageTitle ?? $siteName;
 <?php endif; ?>
 <?= $extraHead ?? '' ?>
 <script>window.SRTX_API=<?= json_encode(rtrim(BACKEND_URL, '/')) ?>;</script>
-<script src="/assets/js/srtx-update.js?v=1"></script>
+<script src="/assets/js/srtx-update.js?v=2"></script>
 </head>
 <?php $bodyClasses = trim(($fxOff ? '' : 'fx-wild ') . ($bodyClass ?? '')); ?>
 <body<?= $bodyClasses !== '' ? ' class="' . htmlspecialchars($bodyClasses) . '"' : '' ?>>
