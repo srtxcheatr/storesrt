@@ -39,8 +39,11 @@
   addEventListener('appinstalled', function () { installed = true; document.querySelectorAll('.srtx-dl').forEach(function (e) { e.remove(); }); installedBox(); });
   function button(css, text) { var b = mk('button', gold + css, text); b.type = 'button'; b.className = 'srtx-dl'; b.onclick = window.srtxInstall; return b; }
   function show() {
+    return; // Download app option removed
     if (installed || document.querySelector('.srtx-dl')) return;
-    // no floating / drawer buttons: "Download app" is a normal item in More options
+    var top = document.getElementById('themeToggleBtn'), card = document.querySelector('.drawer-balance-card');
+    if (top) top.parentNode.insertBefore(button('flex:0 0 40px;width:40px;height:40px;border-radius:50%;padding:0;font-size:18px;margin-right:4px', '\u2B07'), top);
+    if (card) card.parentNode.insertBefore(button('display:block;margin:12px 16px;padding:13px 20px;border-radius:12px', '\u2B07 Download app'), card.nextSibling);
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', show); else show();
 })();
