@@ -1,0 +1,25 @@
+/* theme colors: blue is the default */
+html,html[data-theme]{--a:#2f7cf6;--a2:#4d91ff;--at:#8dbbff;--ar:47,124,246}
+html[data-accent=red]{--a:#e5333f;--a2:#f24c57;--at:#ff8f96;--ar:229,51,63}
+html[data-accent=yellow]{--a:#b88a00;--a2:#d19d00;--at:#f2c230;--ar:224,168,0}
+html[data-accent=green]{--a:#128a4d;--a2:#16a05a;--at:#54d493;--ar:22,160,90}
+html[data-accent=purple]{--a:#7c5cf0;--a2:#8f73f7;--at:#b9a8ff;--ar:124,92,240}
+html[data-accent=pink]{--a:#d6397f;--a2:#e95595;--at:#ff9cc6;--ar:224,71,143}
+html[data-accent=orange]{--a:#d9620a;--a2:#ee7118;--at:#ffac6b;--ar:238,113,24}
+html[data-accent=cyan]{--a:#077f99;--a2:#0895b3;--at:#5fd3ea;--ar:8,149,179}
+html[data-theme]{--ux-accent:var(--a)!important;--ux-accent-hover:var(--a2)!important;--ux-accent-soft:rgba(var(--ar),.15)!important;--ux-accent-line:rgba(var(--ar),.45)!important;--ux-accent-text:var(--at)!important;--neon-purple:var(--a)!important;--neon-blue:var(--at)!important}
+html[data-theme=light]{--ux-accent-text:var(--a)!important;--neon-blue:var(--a)!important}
+#moreActions>*:not(.hidden){display:flex!important;align-items:center;justify-content:flex-start;gap:14px;width:calc(100% - 24px)!important;height:46px!important;margin:4px 12px;padding:0 14px!important;border-radius:12px!important;text-decoration:none;font-size:15px!important;animation:none!important}
+#moreActions #proCrownBtn:not(.hidden)::after{content:"PRO Reseller"}
+#moreActions #orderStatusBtn:not(.hidden)::after{content:"Store delivery"}
+#moreActions #resellerCommunityBtn:not(.hidden)::after{content:"Reseller community"}
+#moreActions #themeToggleBtn::after{content:"Day / Night mode"}
+#moreActions button[aria-label=Notifications]::after{content:"Notifications"}
+#accentPick{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px}
+#accentPick button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+#accentPick button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--a)}
+/* screenshot deterrent (reseller / pro reseller) */
+html.shield body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html.shield.away body>*{filter:blur(18px)}
+#wm{position:fixed;inset:0;z-index:99999;pointer-events:none;opacity:.13}
+@media print{html.shield body{display:none}}
