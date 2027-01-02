@@ -80,7 +80,7 @@ for (const [text, fn] of [
 
 bell.onclick = open;
 // shown in the header on signed-in pages, even while the server is still waking up
-const actions = document.querySelector('.nav-header-actions');
+const actions = document.getElementById('moreActions') || document.querySelector('.nav-header-actions');
 if (actions) {   // bell is added to the header on every page that has it (no longer depends on the crown button)
   document.head.append(fit);
   document.body.append(panel);
