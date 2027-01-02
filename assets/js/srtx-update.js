@@ -29,9 +29,9 @@ const rehue=(css,h)=>css.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\([^)]*\)/g
 let orig;
 function paint(){
   const h=HUES[ls.srtx_color];
-  if(!orig){if(h===undefined)return;orig=[];const walk=rs=>[...rs].forEach(r=>{if(r.style)orig.push([r.style,r.style.cssText]);if(r.cssRules)walk(r.cssRules)});
+  if(!orig){if(h===undefined)return;orig=[];const walk=rs=>[...rs].forEach(r=>{if(r.style)for(const p of r.style){const v=r.style.getPropertyValue(p);if(v&&rehue(v,0)!==v)orig.push([r.style,p,v,r.style.getPropertyPriority(p)])}if(r.cssRules)walk(r.cssRules)});
     [...d.styleSheets].forEach(s=>{try{walk(s.cssRules)}catch(e){}})}
-  orig.forEach(([s,t])=>s.cssText=h===undefined?t:rehue(t,h));
+  orig.forEach(([s,p,v,i])=>s.setProperty(p,h===undefined?v:rehue(v,h),i));
 }
 addEventListener('load',()=>{
   paint();
@@ -41,7 +41,7 @@ addEventListener('load',()=>{
       [['original','#6f5ff0'],...Object.entries(HUES).map(([n,h])=>[n,`hsl(${h} 85% 55%)`])].forEach(([n,c])=>{const q=el(`<button title="${n}" style="background:${c}"></button>`);q.onclick=()=>{ls.srtx_color=n;paint();p.remove()};p.append(q)});d.body.append(p)}}
   const hero=d.querySelector('.dash-hero');
   let box=d.getElementById('liveBox'); if(!box&&hero){box=el('<div class="panel" id="liveBox"></div>');hero.after(box)}
-  if(box)live(box);
+  if(box){live(box);if(page!=='livepurchase'){box.style.cursor='pointer';box.onclick=()=>location.href='/livepurchase.php'}}
   setTimeout(role,1500);
 });
 async function live(box){
