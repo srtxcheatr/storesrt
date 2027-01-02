@@ -2,13 +2,13 @@
 $proCard = !empty($proCard);
 ?>
 <style>
-.pro-card{position:relative;margin-bottom:16px;border:1px solid rgba(212,175,55,.45);background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(168,85,247,.14));overflow:hidden}
+.pro-card{position:relative;margin-bottom:16px;border:1px solid rgba(212,175,55,.45);background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(var(--acc-rgb,59,130,246),.14));overflow:hidden}
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .pro-card .pro-title{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px;font-size:14px}
 .pro-card .pro-sub{font-size:12px;color:var(--text-secondary);line-height:1.6;margin:8px 0 12px}
 .pro-card .pro-pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.6px;margin-left:auto}
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
-.pro-pill.active{background:linear-gradient(135deg,#d4af37,#a855f7);color:#fff}
+.pro-pill.active{background:linear-gradient(135deg,#d4af37,var(--acc,#3b82f6));color:#fff}
 .pro-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 4px}
 .pro-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon-amber),var(--neon-purple));transition:width .5s}
 .pro-modal-icon{font-size:38px;text-align:center;margin-bottom:6px}

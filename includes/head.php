@@ -52,7 +52,6 @@ $seoTitle  = $pageTitle ?? $siteName;
 <link rel="manifest" href="/manifest.webmanifest">
 <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.srtxPrompt=e;});</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="/assets/js/boot.js?v=1"></script>
 <script src="/assets/js/install.js?v=7" defer></script>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -90,14 +89,14 @@ $seoTitle  = $pageTitle ?? $siteName;
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-<link rel="stylesheet" href="/assets/css/terminal.css?v=20261023-2">
-<link rel="stylesheet" href="/assets/css/clean.css?v=20261011-2">
-<link rel="stylesheet" href="/assets/css/rewards.css?v=20261026-1">
+<link rel="stylesheet" href="/assets/css/terminal.css?v=20261023-2-t1">
+<link rel="stylesheet" href="/assets/css/clean.css?v=20261011-2-t1">
+<link rel="stylesheet" href="/assets/css/rewards.css?v=20261026-1-t1">
 <?php if (!$fxOff): ?>
-<link rel="stylesheet" href="/assets/css/fx.css?v=20261018-2">
+<link rel="stylesheet" href="/assets/css/fx.css?v=20261018-2-t1">
 <?php endif; ?>
-<link rel="stylesheet" href="/assets/css/glass.css?v=20261025-6">
-<link rel="stylesheet" href="/assets/css/checkout-v2.css?v=20261026-1">
+<link rel="stylesheet" href="/assets/css/glass.css?v=20261025-6-t1">
+<link rel="stylesheet" href="/assets/css/checkout-v2.css?v=20261026-1-t1">
 
 <script src="/assets/js/consent.js?v=20261120-1"></script>
 <script src="/assets/js/seen.js?v=20261120-2"></script>
@@ -143,6 +142,8 @@ $seoTitle  = $pageTitle ?? $siteName;
 <script>window.SRT_FX_OFF = true;</script>
 <?php endif; ?>
 <?= $extraHead ?? '' ?>
+<?php require __DIR__ . '/theme.php'; ?>
 </head>
 <?php $bodyClasses = trim(($fxOff ? '' : 'fx-wild ') . ($bodyClass ?? '')); ?>
 <body<?= $bodyClasses !== '' ? ' class="' . htmlspecialchars($bodyClasses) . '"' : '' ?>>
+<?php require __DIR__ . '/boot.php'; ?>
