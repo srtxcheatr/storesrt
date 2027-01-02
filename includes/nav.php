@@ -52,7 +52,6 @@ $isGuestPage = $currentPage === 'home';
                class="reseller-community-btn hidden" id="resellerCommunityBtn" title="Reseller Community">
                 <i class="fab fa-whatsapp"></i>
             </a>
-            <button type="button" class="theme-toggle-btn" id="paletteBtn" title="Change colour"><i class="fas fa-palette" style="display:block"></i></button>
             <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
                 <i class="fas fa-moon moon-icon"></i>
                 <i class="fas fa-sun sun-icon"></i>
@@ -86,8 +85,8 @@ $isGuestPage = $currentPage === 'home';
     </div>
 
     <a href="/profile.php" class="drawer-item <?= $currentPage === 'profile' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i> Profile</a>
-    <a href="https://whatsapp.com/channel/0029VbEFvuoDZ4LjdCMpag44" target="_blank" rel="noopener" class="drawer-item"><i class="fab fa-whatsapp" style="color:#25D366"></i> Join WhatsApp Group</a>
-
+    <a href="https://whatsapp.com/channel/0029VbEFvuoDZ4LjdCMpag44" target="_blank" rel="noopener" class="drawer-item"><i class="fab fa-whatsapp"></i> Join WhatsApp Group</a>
+    <a href="/livepurchase.php" class="drawer-item"><i class="fas fa-bolt"></i> Live Purchase</a>
     <div class="drawer-section-label">Menu</div>
     <a href="/dashboard.php" class="drawer-item <?= $currentPage === 'dashboard' ? 'active' : '' ?>"><i class="fas fa-gauge-high"></i> Dashboard</a>
     <a href="/store.php" class="drawer-item <?= $currentPage === 'store' ? 'active' : '' ?>"><i class="fas fa-store"></i> Store</a>
@@ -100,7 +99,6 @@ $isGuestPage = $currentPage === 'home';
     <a href="/proid.php" class="drawer-item hidden <?= $currentPage === 'proid' ? 'active' : '' ?>" id="proIdLink"><i class="fas fa-crown"></i> Buy PRO ID</a>
     <a href="/refer.php" class="drawer-item hidden <?= $currentPage === 'refer' ? 'active' : '' ?>" id="referLink"><i class="fas fa-user-plus"></i> Refer &amp; Earn</a>
     <a href="/keyreset.php" class="drawer-item <?= $currentPage === 'keyreset' ? 'active' : '' ?>" id="keyResetLink"><i class="fas fa-rotate"></i> Key Reset</a>
-        <script src="/assets/js/install.js?v=7" defer></script>
 
     <div class="drawer-section-label">Account</div>
     <a href="/support.php" class="drawer-item <?= $currentPage === 'support' ? 'active' : '' ?>"><i class="fas fa-headset"></i> Support</a>
