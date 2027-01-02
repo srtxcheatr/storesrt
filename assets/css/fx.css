@@ -1,19 +1,19 @@
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .fxw { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 66px); z-index: 10003; translate: -50% 0; pointer-events: none;
     display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 10px; border-radius: 99px; width: max-content; max-width: calc(100vw - 28px);
-    background: rgba(18,14,42,.88); border: 1px solid rgba(168,85,247,.4); color: #f1f5f9;
+    background: rgba(18,14,42,.88); border: 1px solid rgba(var(--acc-rgb,59,130,246),.4); color: #f1f5f9;
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     /* src by SRT X CHEATS. Copy right SRT X CHEATS */
-    box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 30px rgba(168,85,247,.3);
+    box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 30px rgba(var(--acc-rgb,59,130,246),.3);
     animation: fxwIn .7s cubic-bezier(.2,1.4,.3,1) both, fxwOut .5s 2.7s ease-in forwards; }
 .fxw .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: #fff; flex: none;
-    background: linear-gradient(135deg, #a855f7, #22d3ee); animation: fxwPulse 1.6s ease-in-out infinite; }
+    background: linear-gradient(135deg, var(--acc,#3b82f6), #22d3ee); animation: fxwPulse 1.6s ease-in-out infinite; }
 .fxw b { display: block; font-size: 13px; font-weight: 800; line-height: 1.25; }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .fxw small { display: block; font-size: 11px; line-height: 1.3; color: #a3acbd; font-weight: 600; margin-top: 2px; }
 @keyframes fxwIn { from { opacity: 0; translate: -50% -34px; scale: .8; } to { opacity: 1; translate: -50% 0; scale: 1; } }
 @keyframes fxwOut { to { opacity: 0; translate: -50% -22px; scale: .92; } }
-@keyframes fxwPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,85,247,.55); } 50% { box-shadow: 0 0 0 9px rgba(168,85,247,0); } }
+@keyframes fxwPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--acc-rgb,59,130,246),.55); } 50% { box-shadow: 0 0 0 9px rgba(var(--acc-rgb,59,130,246),0); } }
 
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .fx-on .term-window { animation: fxPageIn .6s cubic-bezier(.2,1,.3,1) backwards; }
@@ -22,10 +22,10 @@
 
 .fx-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9990; transform-origin: 0 50%; scale: 0 1; pointer-events: none;
     /* src by SRT X CHEATS. Copy right SRT X CHEATS */
-    background: linear-gradient(90deg, #a855f7, #22d3ee, #f5b73b, #ec4899); box-shadow: 0 0 12px rgba(34,211,238,.7); }
+    background: linear-gradient(90deg, var(--acc,#3b82f6), #22d3ee, #f5b73b, #ec4899); box-shadow: 0 0 12px rgba(34,211,238,.7); }
 .fx-orb { position: fixed; z-index: 0; width: 46vmax; height: 46vmax; border-radius: 50%; pointer-events: none; opacity: .5;
     translate: var(--ox, 0px) var(--oy, 0px); transition: translate .5s cubic-bezier(.2,.8,.2,1); will-change: translate; }
-.fx-orb.a { left: -14vmax; top: 8vh; background: radial-gradient(circle, rgba(168,85,247,.28), transparent 65%); animation: fxDrift 18s ease-in-out infinite alternate; }
+.fx-orb.a { left: -14vmax; top: 8vh; background: radial-gradient(circle, rgba(var(--acc-rgb,59,130,246),.28), transparent 65%); animation: fxDrift 18s ease-in-out infinite alternate; }
 .fx-orb.b { right: -16vmax; bottom: -10vh; background: radial-gradient(circle, rgba(34,211,238,.22), transparent 65%); animation: fxDrift 22s ease-in-out infinite alternate-reverse; }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .fx-orb.c { left: 30vw; top: 40vh; width: 30vmax; height: 30vmax; background: radial-gradient(circle, rgba(236,72,153,.16), transparent 65%); animation: fxDrift 26s ease-in-out infinite alternate; }
@@ -34,7 +34,7 @@
 .fx-canvas { position: fixed; inset: 0; z-index: 10001; pointer-events: none; }
 .fx-spot { position: fixed; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none; z-index: 1; opacity: 0;
     /* src by SRT X CHEATS. Copy right SRT X CHEATS */
-    background: radial-gradient(circle, rgba(168,85,247,.15), rgba(34,211,238,.06) 40%, transparent 68%); transition: opacity .3s; will-change: translate; }
+    background: radial-gradient(circle, rgba(var(--acc-rgb,59,130,246),.15), rgba(34,211,238,.06) 40%, transparent 68%); transition: opacity .3s; will-change: translate; }
 .fx-pc .fx-spot.on { opacity: 1; }
 
 .fx-on .dash-hero, .fx-on .store-balance-chip { animation: fxGlow 4.5s ease-in-out infinite; }
@@ -42,7 +42,7 @@
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .fx-on .stat-icon i, .fx-on .shortcut-icon i, .fx-on .log-entry-icon i { display: inline-block; animation: fxIcon 3.6s ease-in-out infinite; }
 @keyframes fxIcon { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -2.5px; rotate: 5deg; } }
-.fx-on .prompt-header { background: linear-gradient(90deg, var(--text-primary), #a855f7, #22d3ee, var(--text-primary)); background-size: 300% 100%;
+.fx-on .prompt-header { background: linear-gradient(90deg, var(--text-primary), var(--acc,#3b82f6), #22d3ee, var(--text-primary)); background-size: 300% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: fxRainbow 7s linear infinite; }
 @keyframes fxRainbow { to { background-position: -300% 0; } }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
@@ -90,7 +90,7 @@
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 [data-fxe="wobble"].fx-down { scale: .993; }
 
-.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.5), rgba(168,85,247,.35) 45%, transparent 70%);
+.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.5), rgba(var(--acc-rgb,59,130,246),.35) 45%, transparent 70%);
     translate: -50% -50%; scale: 0; animation: fxRip .65s ease-out forwards; z-index: 5; }
 @keyframes fxRip { to { scale: 1; opacity: 0; } }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
@@ -114,7 +114,7 @@
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 @media (hover: none), (pointer: coarse) {
     *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-    .glass-nav-header, .bottom-tabbar, .drawer-panel { background: color-mix(in srgb, var(--bg-main, #070714) 94%, var(--neon-purple, #a855f7)); }
+    .glass-nav-header, .bottom-tabbar, .drawer-panel { background: color-mix(in srgb, var(--bg-main, #070714) 94%, var(--neon-purple, var(--acc,#3b82f6))); }
     .modal-overlay { background: rgba(4, 3, 12, .86); }
     .fxw { background: rgba(18, 14, 42, .97); }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */

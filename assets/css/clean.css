@@ -126,9 +126,9 @@ table { max-width: 100%; }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 body.fx-wild {
     --glass-panel: rgba(26, 23, 53, .75);
-    --glass-border: rgba(168, 85, 247, .22);
+    --glass-border: rgba(var(--acc-rgb,59,130,246), .22);
     --glass-border-hover: rgba(0, 240, 255, .5);
-    --glow-shadow: 0 8px 32px 0 rgba(168, 85, 247, .25);
+    --glow-shadow: 0 8px 32px 0 rgba(var(--acc-rgb,59,130,246), .25);
     /* src by SRT X CHEATS. Copy right SRT X CHEATS */
     --card-shadow: 0 4px 18px rgba(0, 0, 0, .35);
     background-image: radial-gradient(circle at 50% 0%, #170d38 0%, #080718 60%, #03020a 100%);

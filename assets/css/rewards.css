@@ -62,7 +62,7 @@
 .rbadge-silver_crown { --rim: linear-gradient(160deg,#fff,#8e99aa 45%,#f3f6fb 70%,#a9b3c2); --in: radial-gradient(circle at 50% 25%,#475063,#1b2029); --fg: #f1f5fb; --glow: rgba(215,226,242,.6); }
 .rbadge-gold_crown   { --rim: linear-gradient(160deg,#fff6c8,#d9990d 42%,#ffe488 68%,#b87708); --in: radial-gradient(circle at 50% 25%,#6a4708,#241503); --fg: #ffdc6b; --glow: rgba(255,196,50,.75); }
 .rbadge-diamond      { --rim: linear-gradient(160deg,#e3fbff,#38bdf8 38%,#fff2b8 62%,#0ea5e9); --in: radial-gradient(circle at 50% 25%,#0e4a6c,#041826); --fg: #9aeaff; --glow: rgba(70,205,255,.85); }
-.rbadge-T            { --rim: linear-gradient(160deg,#eadfff,#8b5cf6 42%,#c4b0ff 65%,#3b1a8f); --in: radial-gradient(circle at 50% 25%,#3a1a7a,#0b0618); --fg: #d9c9ff; --glow: rgba(150,100,255,.85); }
+.rbadge-T            { --rim: linear-gradient(160deg,#eadfff,var(--acc,#3b82f6) 42%,#c4b0ff 65%,#3b1a8f); --in: radial-gradient(circle at 50% 25%,#3a1a7a,#0b0618); --fg: #d9c9ff; --glow: rgba(150,100,255,.85); }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .rbadge-R            { --rim: linear-gradient(160deg,#ffd0d0,#ef3b3b 40%,#ff9d7a 66%,#7a0a0a); --in: radial-gradient(circle at 50% 25%,#6a0e0e,#140202); --fg: #ffb3a8; --glow: rgba(255,60,50,.85); }
 .rbadge-S            { --rim: linear-gradient(160deg,#fff3b0,#ff4fd8 28%,#5de0ff 52%,#ffd34d 76%,#ff4fd8); --in: radial-gradient(circle at 50% 22%,#2b1566,#07030f); --fg: #fff1b8; --glow: rgba(255,120,230,.9); }
@@ -213,7 +213,7 @@ html.fx-hidden .fxb *, html.fx-hidden .fxp *, html.fx-hidden .fxp-page * { anima
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
 .rw-m-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .rw-m-title { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.rw-m-title .rw-ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; background: linear-gradient(135deg, var(--neon-purple), #6d28d9); flex: none; }
+.rw-m-title .rw-ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; background: linear-gradient(135deg, var(--neon-purple), var(--acc2,#1d4ed8)); flex: none; }
 .rw-mission.ready .rw-ico { background: linear-gradient(135deg, var(--neon-green), #15803d); }
 .rw-mission.done .rw-ico { background: linear-gradient(135deg, #64748b, #334155); }
 /* src by SRT X CHEATS. Copy right SRT X CHEATS */
